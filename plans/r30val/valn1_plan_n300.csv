@@ -1,0 +1,11 @@
+kernel,app,grid,cores,args,env,check,probe_iters
+nv_bc_add_row_s1,ttnnop,8x7,56,,OP=nv_bc_add_row NV_S=1 TRACE=1 DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=nv_bc_add_row ,3000
+nv_bc_mul_row_s1,ttnnop,8x7,56,,OP=nv_bc_mul_row NV_S=1 TRACE=1 DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=nv_bc_mul_row ,3000
+nv_bc_add_scal_s1,ttnnop,8x7,56,,OP=nv_bc_add_scal NV_S=1 TRACE=1 DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=nv_bc_add_scal ,3000
+nv_bc_mul_scal_s1,ttnnop,8x7,56,,OP=nv_bc_mul_scal NV_S=1 TRACE=1 DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=nv_bc_mul_scal ,3000
+nv_bc_add_col_s1,ttnnop,8x7,56,,OP=nv_bc_add_col NV_S=1 TRACE=1 DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=nv_bc_add_col ,3000
+nv_bc_mul_col_s1,ttnnop,8x7,56,,OP=nv_bc_mul_col NV_S=1 TRACE=1 DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=nv_bc_mul_col ,3000
+nv_sum_row_s1,ttnnop,8x7,56,,OP=nv_sum_row NV_S=1 TRACE=1 DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=nv_sum_row ,3000
+nv_max_row_s1,ttnnop,8x7,56,,OP=nv_max_row NV_S=1 TRACE=1 DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=nv_max_row ,3000
+nv_sum_col_s1,ttnnop,8x7,56,,OP=nv_sum_col NV_S=1 TRACE=1 DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=nv_sum_col ,3000
+nv_transpose_s1,ttnnop,8x7,56,,OP=nv_transpose NV_S=1 TRACE=1 DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=nv_transpose ,3000

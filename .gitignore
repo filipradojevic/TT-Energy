@@ -1,0 +1,12 @@
+# measurement output and local settings
+data/
+ttem/runs/
+ttem/results/
+ttem/server_runs/
+ttem/ttem.conf.json
+# analysis output (3_analyze.sh)
+out/
+__pycache__/
+*.pyc
+.DS_Store
+._*

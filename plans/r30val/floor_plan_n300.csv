@@ -1,0 +1,9 @@
+kernel,app,grid,cores,args,env,check,probe_iters
+opf_base_k32,prim,1x1,1,1024 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16,mode=opf K=32 op=base,5000
+opf_base_k32,prim,2x1,2,1024 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16,mode=opf K=32 op=base,10000
+opf_base_k32,prim,2x2,4,1024 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16,mode=opf K=32 op=base,20000
+opf_base_k32,prim,4x2,8,1024 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16,mode=opf K=32 op=base,40000
+opf_base_k32,prim,4x4,16,1024 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16,mode=opf K=32 op=base,80000
+opf_base_k32,prim,8x4,32,1024 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16,mode=opf K=32 op=base,160000
+opf_base_k32,prim,6x6,36,1024 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16,mode=opf K=32 op=base,180000
+opf_base_k32,prim,8x7,56,1024 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16,mode=opf K=32 op=base,280000

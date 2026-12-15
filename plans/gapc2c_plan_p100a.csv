@@ -1,0 +1,22 @@
+kernel,app,grid,cores,args,env,check,probe_iters
+c2c_b1_blk0_h1_p1_noc0,nocx,8x7,2,,NX_MODE=c2c NX_B=1 NX_BLK=0 NX_HOP=1 NX_PAIRS=1 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=1 BLK=0 hop=1 pairs=1 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b4_blk0_h1_p1_noc0,nocx,8x7,2,,NX_MODE=c2c NX_B=4 NX_BLK=0 NX_HOP=1 NX_PAIRS=1 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=4 BLK=0 hop=1 pairs=1 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b16_blk0_h1_p1_noc0,nocx,8x7,2,,NX_MODE=c2c NX_B=16 NX_BLK=0 NX_HOP=1 NX_PAIRS=1 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=16 BLK=0 hop=1 pairs=1 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b1_blk0_h1_p4_noc0,nocx,8x7,8,,NX_MODE=c2c NX_B=1 NX_BLK=0 NX_HOP=1 NX_PAIRS=4 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=1 BLK=0 hop=1 pairs=4 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b4_blk0_h1_p4_noc0,nocx,8x7,8,,NX_MODE=c2c NX_B=4 NX_BLK=0 NX_HOP=1 NX_PAIRS=4 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=4 BLK=0 hop=1 pairs=4 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b16_blk0_h1_p4_noc0,nocx,8x7,8,,NX_MODE=c2c NX_B=16 NX_BLK=0 NX_HOP=1 NX_PAIRS=4 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=16 BLK=0 hop=1 pairs=4 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b1_blk0_h1_p28_noc0,nocx,8x7,56,,NX_MODE=c2c NX_B=1 NX_BLK=0 NX_HOP=1 NX_PAIRS=28 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=1 BLK=0 hop=1 pairs=28 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b4_blk0_h1_p28_noc0,nocx,8x7,56,,NX_MODE=c2c NX_B=4 NX_BLK=0 NX_HOP=1 NX_PAIRS=28 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=4 BLK=0 hop=1 pairs=28 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b16_blk0_h1_p28_noc0,nocx,8x7,56,,NX_MODE=c2c NX_B=16 NX_BLK=0 NX_HOP=1 NX_PAIRS=28 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=16 BLK=0 hop=1 pairs=28 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b4_blk0_h1_p7_noc0,nocx,8x7,14,,NX_MODE=c2c NX_B=4 NX_BLK=0 NX_HOP=1 NX_PAIRS=7 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=4 BLK=0 hop=1 pairs=7 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b4_blk0_h1_p7_noc1,nocx,8x7,14,,NX_MODE=c2c NX_B=4 NX_BLK=0 NX_HOP=1 NX_PAIRS=7 NX_K=1 NX_ROWS=1 NX_NOC=1 NX_TILES=256,mode=c2c B=4 BLK=0 hop=1 pairs=7 k=1 rows=1 noc=1 tiles=256 data=random,3000
+c2c_b4_blk0_h3_p7_noc0,nocx,8x7,14,,NX_MODE=c2c NX_B=4 NX_BLK=0 NX_HOP=3 NX_PAIRS=7 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=4 BLK=0 hop=3 pairs=7 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b4_blk0_h3_p7_noc1,nocx,8x7,14,,NX_MODE=c2c NX_B=4 NX_BLK=0 NX_HOP=3 NX_PAIRS=7 NX_K=1 NX_ROWS=1 NX_NOC=1 NX_TILES=256,mode=c2c B=4 BLK=0 hop=3 pairs=7 k=1 rows=1 noc=1 tiles=256 data=random,3000
+c2c_b4_blk0_h7_p7_noc0,nocx,8x7,14,,NX_MODE=c2c NX_B=4 NX_BLK=0 NX_HOP=7 NX_PAIRS=7 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=4 BLK=0 hop=7 pairs=7 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b4_blk0_h7_p7_noc1,nocx,8x7,14,,NX_MODE=c2c NX_B=4 NX_BLK=0 NX_HOP=7 NX_PAIRS=7 NX_K=1 NX_ROWS=1 NX_NOC=1 NX_TILES=256,mode=c2c B=4 BLK=0 hop=7 pairs=7 k=1 rows=1 noc=1 tiles=256 data=random,3000
+c2c_b1_blk1_h1_p28_noc0,nocx,8x7,56,,NX_MODE=c2c NX_B=1 NX_BLK=1 NX_HOP=1 NX_PAIRS=28 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=1 BLK=1 hop=1 pairs=28 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b1_blk8_h1_p28_noc0,nocx,8x7,56,,NX_MODE=c2c NX_B=1 NX_BLK=8 NX_HOP=1 NX_PAIRS=28 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=1 BLK=8 hop=1 pairs=28 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b1_blk64_h1_p28_noc0,nocx,8x7,56,,NX_MODE=c2c NX_B=1 NX_BLK=64 NX_HOP=1 NX_PAIRS=28 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=1 BLK=64 hop=1 pairs=28 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b4_blk1_h1_p28_noc0,nocx,8x7,56,,NX_MODE=c2c NX_B=4 NX_BLK=1 NX_HOP=1 NX_PAIRS=28 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=4 BLK=1 hop=1 pairs=28 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b4_blk8_h1_p28_noc0,nocx,8x7,56,,NX_MODE=c2c NX_B=4 NX_BLK=8 NX_HOP=1 NX_PAIRS=28 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=4 BLK=8 hop=1 pairs=28 k=1 rows=1 noc=0 tiles=256 data=random,3000
+c2c_b4_blk64_h1_p28_noc0,nocx,8x7,56,,NX_MODE=c2c NX_B=4 NX_BLK=64 NX_HOP=1 NX_PAIRS=28 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256,mode=c2c B=4 BLK=64 hop=1 pairs=28 k=1 rows=1 noc=0 tiles=256 data=random,3000

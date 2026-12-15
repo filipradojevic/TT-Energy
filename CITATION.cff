@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this artifact, please cite the paper."
+title: "Component-Level Energy Analysis of Spatial AI Accelerators: A Tenstorrent Case Study"
+type: software
+authors:
+  - given-names: Filip
+    family-names: Radojević
+  - given-names: Haris
+    family-names: Turkmanović
+  - given-names: Nikola
+    family-names: Cvetković
+preferred-citation:
+  type: article
+  title: "Component-Level Energy Analysis of Spatial AI Accelerators: A Tenstorrent Case Study"
+  authors:
+    - given-names: Filip
+      family-names: Radojević
+    - given-names: Haris
+      family-names: Turkmanović
+    - given-names: Nikola
+      family-names: Cvetković

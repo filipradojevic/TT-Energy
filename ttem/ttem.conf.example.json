@@ -1,0 +1,14 @@
+{
+  "_comment": "Only needed to start measurements from another machine over ssh. Copy to ttem.conf.json and edit: 'hosts' are reached with ssh (keys, no passwords); 'jump' is optional. With --host local (on the card host itself) no file is needed: export TT_METAL_HOME (and TT_EMBER_VENV if not ~/tt-ember-venv).",
+  "remote_dir": "/home/me/ttem-work",
+  "jump": null,
+  "hosts": {
+    "my-n300":  {"address": "n300-box.example", "port": 22, "user": "me"},
+    "my-p100a": {"address": "p100a-box.example", "port": 22, "user": "me"}
+  },
+  "server_env": {
+    "TT_METAL_HOME": "/home/me/tt-metal",
+    "TT_EMBER_DIR": "/home/me/tt-energy-repro/third_party/ember-tools-sweep",
+    "TT_EMBER_VENV": "/home/me/tt-ember-venv"
+  }
+}

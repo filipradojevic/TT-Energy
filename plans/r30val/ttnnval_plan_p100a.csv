@@ -1,0 +1,27 @@
+kernel,app,grid,cores,args,env,check,probe_iters
+ttnn_exp,ttnnop,8x7,56,,OP=exp DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=exp H=4096 W=8192,300
+ttnn_log,ttnnop,8x7,56,,OP=log DIST=absrandn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=log H=4096 W=8192,300
+ttnn_sqrt,ttnnop,8x7,56,,OP=sqrt DIST=absrandn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=sqrt H=4096 W=8192,300
+ttnn_relu,ttnnop,8x7,56,,OP=relu DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=relu H=4096 W=8192,300
+ttnn_gelu,ttnnop,8x7,56,,OP=gelu DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=gelu H=4096 W=8192,300
+ttnn_tanh,ttnnop,8x7,56,,OP=tanh DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=tanh H=4096 W=8192,300
+ttnn_sigmoid,ttnnop,8x7,56,,OP=sigmoid DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=sigmoid H=4096 W=8192,300
+ttnn_silu,ttnnop,8x7,56,,OP=silu DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=silu H=4096 W=8192,300
+ttnn_abs,ttnnop,8x7,56,,OP=abs DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=abs H=4096 W=8192,300
+ttnn_square,ttnnop,8x7,56,,OP=square DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=square H=4096 W=8192,300
+ttnn_reciprocal,ttnnop,8x7,56,,OP=reciprocal DIST=absrandn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=reciprocal H=4096 W=8192,300
+ttnn_add,ttnnop,8x7,56,,OP=add DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=add H=4096 W=8192,300
+ttnn_subtract,ttnnop,8x7,56,,OP=subtract DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=subtract H=4096 W=8192,300
+ttnn_multiply,ttnnop,8x7,56,,OP=multiply DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=multiply H=4096 W=8192,300
+ttnn_add_row,ttnnop,8x7,56,,OP=add_row DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=add_row H=4096 W=8192,300
+ttnn_add_col,ttnnop,8x7,56,,OP=add_col DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=add_col H=4096 W=8192,300
+ttnn_add_scal,ttnnop,8x7,56,,OP=add_scal DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=add_scal H=4096 W=8192,300
+ttnn_mul_row,ttnnop,8x7,56,,OP=mul_row DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=mul_row H=4096 W=8192,300
+ttnn_mul_col,ttnnop,8x7,56,,OP=mul_col DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=mul_col H=4096 W=8192,300
+ttnn_mul_scal,ttnnop,8x7,56,,OP=mul_scal DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=mul_scal H=4096 W=8192,300
+ttnn_sum_row,ttnnop,8x7,56,,OP=sum_row DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=sum_row H=4096 W=8192,300
+ttnn_max_row,ttnnop,8x7,56,,OP=max_row DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=max_row H=4096 W=8192,300
+ttnn_sum_col,ttnnop,8x7,56,,OP=sum_col DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=sum_col H=4096 W=8192,300
+ttnn_transpose,ttnnop,8x7,56,,OP=transpose DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=transpose H=4096 W=8192,300
+ttnn_typecast_u16,ttnnop,8x7,56,,OP=typecast_u16 DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=typecast_u16 H=4096 W=8192,300
+ttnn_matmul,ttnnop,8x7,56,,OP=matmul DIST=randn TT_LOGGER_LEVEL=FATAL,=== ttnn_op: op=matmul H=4096 W=8192,300

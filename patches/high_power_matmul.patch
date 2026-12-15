@@ -1,0 +1,215 @@
+diff -ruN a/high_power_matmul.cpp b/high_power_matmul.cpp
+--- a/tt_metal/programming_examples/high_power_matmul/high_power_matmul.cpp	2026-12-07 18:08:08
++++ b/tt_metal/programming_examples/high_power_matmul/high_power_matmul.cpp	2026-12-07 18:08:08
+@@ -119,6 +119,31 @@
+     return result;
+ }
+ 
++
++// HIGH_POWER_GRIDS="1x1,1x2,2x2,3x2" overrides the generated grid list (core-count sweep from a
++// single core upward). Each entry is x-by-y; entries larger than the device grid are dropped.
++static std::vector<GridCandidate> parse_env_grids(uint32_t max_x, uint32_t max_y) {
++    std::vector<GridCandidate> result;
++    const char* v = std::getenv("HIGH_POWER_GRIDS");
++    if (v == nullptr || *v == '\0') { return result; }
++    std::string spec(v);
++    size_t pos = 0;
++    while (pos < spec.size()) {
++        size_t comma = spec.find(',', pos);
++        if (comma == std::string::npos) { comma = spec.size(); }
++        std::string item = spec.substr(pos, comma - pos);
++        size_t xp = item.find('x');
++        if (xp != std::string::npos) {
++            uint32_t gx = static_cast<uint32_t>(std::stoul(item.substr(0, xp)));
++            uint32_t gy = static_cast<uint32_t>(std::stoul(item.substr(xp + 1)));
++            if (gx >= 1 && gy >= 1 && gx <= max_x && gy <= max_y) { result.push_back({gx, gy}); }
++            else { fmt::print("HIGH_POWER_GRIDS: dropping {}x{} (device grid is {}x{})\n", gx, gy, max_x, max_y); }
++        }
++        pos = comma + 1;
++    }
++    return result;
++}
++
+ // Power-experiment configuration. Each kernel can be switched to "idle" mode, in which it still
+ // performs its full circular-buffer handshake (so the other kernels never deadlock) but skips its
+ // real NoC transfer / FPU work. This isolates which part of the pipeline actually costs power,
+@@ -143,6 +168,8 @@
+ static const std::map<std::string, std::string> kComputeOps = {
+     {"matmul", "HIGH_POWER_OP_MATMUL"},
+     {"add", "HIGH_POWER_OP_ADD"},
++    {"sub", "HIGH_POWER_OP_SUB"},
++    {"mul", "HIGH_POWER_OP_MUL"},
+     {"silu", "HIGH_POWER_OP_SILU"},
+     {"exp", "HIGH_POWER_OP_EXP"},
+     {"sigmoid", "HIGH_POWER_OP_SIGMOID"},
+@@ -166,6 +193,29 @@
+     return op;
+ }
+ 
++// HIGH_POWER_FIDELITY: LoFi | HiFi2 | HiFi3 | HiFi4 (default HiFi4, the original setting).
++// Same W and Q for every value; only the number of FPU passes per tile changes.
++static MathFidelity resolve_fidelity() {
++    const char* v = std::getenv("HIGH_POWER_FIDELITY");
++    if (v == nullptr || *v == '\0') return MathFidelity::HiFi4;
++    const std::string f(v);
++    if (f == "LoFi") return MathFidelity::LoFi;
++    if (f == "HiFi2") return MathFidelity::HiFi2;
++    if (f == "HiFi3") return MathFidelity::HiFi3;
++    if (f == "HiFi4") return MathFidelity::HiFi4;
++    TT_THROW("HIGH_POWER_FIDELITY must be one of [LoFi, HiFi2, HiFi3, HiFi4], got '{}'", f);
++}
++
++// HIGH_POWER_REUSE: how many times the compute kernel issues the math on one resident
++// (A slice, B slice) pair before popping it. Default 1. See kernels/compute/mm_power.cpp.
++static uint32_t resolve_reuse() {
++    const char* v = std::getenv("HIGH_POWER_REUSE");
++    if (v == nullptr || *v == '\0') return 1;
++    const uint32_t r = static_cast<uint32_t>(std::stoul(v));
++    TT_FATAL(r >= 1 && r <= 4096, "HIGH_POWER_REUSE must be in [1, 4096], got {}", r);
++    return r;
++}
++
+ static PowerExperimentConfig resolve_power_experiment() {
+     PowerExperimentConfig cfg;
+     const std::string op = resolve_compute_op();
+@@ -242,7 +292,7 @@
+     fmt::print("=== High Power Matmul Workload ===\n");
+     fmt::print("Matrix: M={} N={} K={} (tiles: {}x{}x{})\n", M, N, K, Mt, Nt, Kt);
+     fmt::print("Output tiles: {}  |  Iterations: {}\n", total_output_tiles, num_iterations);
+-    fmt::print("Math fidelity: HiFi4  |  Data format: Float16_b\n");
++    fmt::print("Data format: Float16_b\n");
+     if (fixed_tiles_per_core > 0) {
+         fmt::print("Mode: FIXED per-core ({} tiles/core) — total work scales with core count\n", fixed_tiles_per_core);
+     } else {
+@@ -251,6 +301,10 @@
+     fmt::print("Expected FLOPs per full run: {:.2e}\n\n", total_flops);
+ 
+     const PowerExperimentConfig power_cfg = resolve_power_experiment();
++    const MathFidelity fidelity = resolve_fidelity();
++    const uint32_t reuse = resolve_reuse();
++    const char* fidelity_name = (fidelity == MathFidelity::LoFi) ? "LoFi" : (fidelity == MathFidelity::HiFi2) ? "HiFi2"
++                              : (fidelity == MathFidelity::HiFi3) ? "HiFi3" : "HiFi4";
+ 
+     // Output blocking. Each core accumulates a BLOCK_M x BLOCK_N patch of output tiles in the
+     // destination registers at once, so one column slice of A and one row slice of B feed
+@@ -286,7 +340,7 @@
+         const char* pc = std::getenv("POWER_CASE");
+         fmt::print(
+             "Effective knobs: POWER_CASE={} reader={} compute={} writer={} write_amplification_pct={} "
+-            "op={} block={}x{} mode={} shape={}x{}x{} iterations={}\n",
++            "op={} block={}x{} mode={} shape={}x{}x{} iterations={} fidelity={} reuse={}\n",
+             (pc != nullptr && *pc != '\0') ? pc : "unset",
+             power_cfg.disable_reader ? "idle" : "real",
+             power_cfg.disable_compute ? "idle" : "real",
+@@ -299,7 +353,9 @@
+             M,
+             N,
+             K,
+-            num_iterations);
++            num_iterations,
++            fidelity_name,
++            reuse);
+     }
+ 
+     // The writer normally issues 1 NoC write per output tile while the reader issues 2*Kt reads.
+@@ -325,7 +381,8 @@
+ 
+         fmt::print("Detected max compute grid: {}x{} ({} cores)\n", max_x, max_y, max_x * max_y);
+ 
+-        const auto test_grids = build_test_grids(max_x, max_y);
++        auto test_grids = parse_env_grids(max_x, max_y);
++        if (test_grids.empty()) { test_grids = build_test_grids(max_x, max_y); }
+ 
+         fmt::print("Selected test grids:\n");
+         for (const auto& g : test_grids) {
+@@ -446,7 +503,7 @@
+             if (power_cfg.disable_reader) {
+                 reader_defines["HIGH_POWER_DISABLE_READER"] = "1";
+             }
+-            std::map<std::string, std::string> compute_defines{{"BLOCK_M", bm}, {"BLOCK_N", bn}};
++            std::map<std::string, std::string> compute_defines{{"BLOCK_M", bm}, {"BLOCK_N", bn}, {"REUSE", std::to_string(reuse)}};
+             compute_defines[kComputeOps.at(power_cfg.op)] = "1";
+             if (power_cfg.disable_compute) {
+                 compute_defines["HIGH_POWER_DISABLE_COMPUTE"] = "1";
+@@ -487,7 +544,7 @@
+                 program,
+                 OVERRIDE_KERNEL_PREFIX "high_power_matmul/kernels/compute/mm_power.cpp",
+                 all_cores,
+-                ComputeConfig{.math_fidelity = MathFidelity::HiFi4, .defines = compute_defines});
++                ComputeConfig{.math_fidelity = fidelity, .defines = compute_defines});
+ 
+             uint32_t work_offset = 0;
+             uint32_t core_linear_idx = 0;
+diff -ruN a/kernels/compute/mm_power.cpp b/kernels/compute/mm_power.cpp
+--- a/tt_metal/programming_examples/high_power_matmul/kernels/compute/mm_power.cpp	2026-12-07 18:08:08
++++ b/tt_metal/programming_examples/high_power_matmul/kernels/compute/mm_power.cpp	2026-12-07 18:08:08
+@@ -24,6 +24,14 @@
+ #ifndef BLOCK_N
+ #define BLOCK_N 1
+ #endif
++// REUSE: how many times the math for one (A slice, B slice) pair is issued before the slices
++// are popped. 1 = original behaviour. r > 1 multiplies the FLOPs per byte read by r while the
++// reader and writer traffic is unchanged, which moves the kernel along the arithmetic-intensity
++// axis without touching data movement (validation of the energy roofline on its compute-bound
++// side with real, changing data in L1). Host sets it from HIGH_POWER_REUSE.
++#ifndef REUSE
++#define REUSE 1
++#endif
+ 
+ // Which per-tile instruction the compute kernel runs, selected by the host from HIGH_POWER_OP.
+ // Exactly one HIGH_POWER_OP_* is defined; matmul is the default when the host passes none.
+@@ -42,15 +50,16 @@
+ // unchanged. Unary variants overwrite the destination register each step rather than
+ // accumulating into it, which matmul does -- that is a real difference, but it is a property of
+ // the instruction, not of this harness.
+-#if !defined(HIGH_POWER_OP_MATMUL) && !defined(HIGH_POWER_OP_ADD) && !defined(HIGH_POWER_OP_SILU) && \
+-    !defined(HIGH_POWER_OP_EXP) && !defined(HIGH_POWER_OP_SIGMOID) && !defined(HIGH_POWER_OP_GELU) && \
+-    !defined(HIGH_POWER_OP_RECIP)
++#if !defined(HIGH_POWER_OP_MATMUL) && !defined(HIGH_POWER_OP_ADD) && !defined(HIGH_POWER_OP_SUB) && \
++    !defined(HIGH_POWER_OP_MUL) && !defined(HIGH_POWER_OP_SILU) && !defined(HIGH_POWER_OP_EXP) && \
++    !defined(HIGH_POWER_OP_SIGMOID) && !defined(HIGH_POWER_OP_GELU) && !defined(HIGH_POWER_OP_RECIP)
+ #define HIGH_POWER_OP_MATMUL 1
+ #endif
+ 
+ constexpr uint32_t kBlockM = BLOCK_M;
+ constexpr uint32_t kBlockN = BLOCK_N;
+ constexpr uint32_t kBlockTiles = kBlockM * kBlockN;
++constexpr uint32_t kReuse = REUSE;
+ 
+ void kernel_main() {
+     uint32_t num_output_blocks = get_arg_val<uint32_t>(0);
+@@ -71,6 +80,12 @@
+ #elif defined(HIGH_POWER_OP_ADD)
+     compute_kernel_hw_startup(cb_in0, cb_in1, cb_out);
+     add_init(cb_in0, cb_in1);
++#elif defined(HIGH_POWER_OP_SUB)
++    compute_kernel_hw_startup(cb_in0, cb_in1, cb_out);
++    sub_init(cb_in0, cb_in1);
++#elif defined(HIGH_POWER_OP_MUL)
++    compute_kernel_hw_startup(cb_in0, cb_in1, cb_out);
++    mul_init(cb_in0, cb_in1);
+ #else
+     compute_kernel_hw_startup(cb_in0, cb_out);
+     copy_init(cb_in0);
+@@ -109,6 +124,10 @@
+                 // before and neither deadlocks. Output tiles then contain garbage, which is
+                 // harmless: the app never verifies its output.
+ #ifndef HIGH_POWER_DISABLE_COMPUTE
++                // kReuse > 1: the same resident slices are consumed again; FLOPs scale by kReuse,
++                // bytes do not. Matmul keeps accumulating (values are never verified); the
++                // elementwise variants simply re-issue the instruction on the same operands.
++                for (uint32_t r = 0; r < kReuse; r++)
+                 for (uint32_t m = 0; m < kBlockM; m++) {
+                     for (uint32_t n = 0; n < kBlockN; n++) {
+                         const uint32_t idst = m * kBlockN + n;
+@@ -116,6 +135,10 @@
+                         matmul_tiles(cb_in0, cb_in1, m, n, idst);
+ #elif defined(HIGH_POWER_OP_ADD)
+                         add_tiles(cb_in0, cb_in1, m, n, idst);
++#elif defined(HIGH_POWER_OP_SUB)
++                        sub_tiles(cb_in0, cb_in1, m, n, idst);
++#elif defined(HIGH_POWER_OP_MUL)
++                        mul_tiles(cb_in0, cb_in1, m, n, idst);
+ #else
+                         // No second operand: bring a tile into the destination register and
+                         // transform it in place.

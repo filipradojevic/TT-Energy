@@ -1,0 +1,71 @@
+kernel,app,grid,cores,args,env,check,probe_iters
+bin_absdiff,ex3,1x1,1,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,16
+bin_absdiff,ex3,1x2,2,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,29
+bin_absdiff,ex3,2x2,4,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,57
+bin_absdiff,ex3,2x3,6,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,83
+bin_absdiff,ex3,3x3,9,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,121
+bin_absdiff,ex3,3x4,12,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,155
+bin_absdiff,ex3,4x4,16,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,196
+bin_absdiff,ex3,4x5,20,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,227
+bin_absdiff,ex3,5x5,25,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,260
+bin_absdiff,ex3,5x6,30,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,285
+bin_absdiff,ex3,6x6,36,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,309
+bin_absdiff,ex3,6x7,42,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,322
+bin_absdiff,ex3,7x7,49,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,334
+bin_absdiff,ex3,8x7,56,,EX_KERNEL=absdiff,=== ex3: kernel=absdiff ===,341
+bin_ttnn_add,ex3,1x1,1,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,16
+bin_ttnn_add,ex3,1x2,2,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,29
+bin_ttnn_add,ex3,2x2,4,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,57
+bin_ttnn_add,ex3,2x3,6,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,83
+bin_ttnn_add,ex3,3x3,9,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,121
+bin_ttnn_add,ex3,3x4,12,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,155
+bin_ttnn_add,ex3,4x4,16,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,196
+bin_ttnn_add,ex3,4x5,20,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,227
+bin_ttnn_add,ex3,5x5,25,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,260
+bin_ttnn_add,ex3,5x6,30,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,285
+bin_ttnn_add,ex3,6x6,36,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,309
+bin_ttnn_add,ex3,6x7,42,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,322
+bin_ttnn_add,ex3,7x7,49,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,334
+bin_ttnn_add,ex3,8x7,56,,EX_KERNEL=ttnn_add,=== ex3: kernel=ttnn_add ===,341
+bin_ttnn_sub,ex3,1x1,1,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,16
+bin_ttnn_sub,ex3,1x2,2,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,29
+bin_ttnn_sub,ex3,2x2,4,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,57
+bin_ttnn_sub,ex3,2x3,6,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,83
+bin_ttnn_sub,ex3,3x3,9,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,121
+bin_ttnn_sub,ex3,3x4,12,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,155
+bin_ttnn_sub,ex3,4x4,16,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,196
+bin_ttnn_sub,ex3,4x5,20,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,227
+bin_ttnn_sub,ex3,5x5,25,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,260
+bin_ttnn_sub,ex3,5x6,30,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,285
+bin_ttnn_sub,ex3,6x6,36,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,309
+bin_ttnn_sub,ex3,6x7,42,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,322
+bin_ttnn_sub,ex3,7x7,49,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,334
+bin_ttnn_sub,ex3,8x7,56,,EX_KERNEL=ttnn_sub,=== ex3: kernel=ttnn_sub ===,341
+bin_ttnn_mul,ex3,1x1,1,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,16
+bin_ttnn_mul,ex3,1x2,2,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,29
+bin_ttnn_mul,ex3,2x2,4,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,57
+bin_ttnn_mul,ex3,2x3,6,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,83
+bin_ttnn_mul,ex3,3x3,9,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,121
+bin_ttnn_mul,ex3,3x4,12,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,155
+bin_ttnn_mul,ex3,4x4,16,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,196
+bin_ttnn_mul,ex3,4x5,20,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,227
+bin_ttnn_mul,ex3,5x5,25,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,260
+bin_ttnn_mul,ex3,5x6,30,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,285
+bin_ttnn_mul,ex3,6x6,36,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,309
+bin_ttnn_mul,ex3,6x7,42,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,322
+bin_ttnn_mul,ex3,7x7,49,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,334
+bin_ttnn_mul,ex3,8x7,56,,EX_KERNEL=ttnn_mul,=== ex3: kernel=ttnn_mul ===,341
+bin_ebinary,ex2,1x1,1,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,16
+bin_ebinary,ex2,1x2,2,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,29
+bin_ebinary,ex2,2x2,4,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,57
+bin_ebinary,ex2,2x3,6,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,83
+bin_ebinary,ex2,3x3,9,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,121
+bin_ebinary,ex2,3x4,12,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,155
+bin_ebinary,ex2,4x4,16,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,196
+bin_ebinary,ex2,4x5,20,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,227
+bin_ebinary,ex2,5x5,25,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,260
+bin_ebinary,ex2,5x6,30,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,285
+bin_ebinary,ex2,6x6,36,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,309
+bin_ebinary,ex2,6x7,42,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,322
+bin_ebinary,ex2,7x7,49,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,334
+bin_ebinary,ex2,8x7,56,,EX_KERNEL=ebinary PM_B=1 PM_NOC_R=0,=== ex2: kernel=ebinary PM_B=1 PM_NOC_R=0 ===,341

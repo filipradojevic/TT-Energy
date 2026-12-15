@@ -1,0 +1,6 @@
+#!/bin/bash
+# Launcher for ttnn_op_run.py (ttnn from the tt-metal build in TT_METAL_HOME); drivers/run_gap.sh runs it as app "ttnnop".
+# install_examples.sh copies this file to $TT_METAL_HOME/build_Release/programming_examples/ and ttnn_op_run.py next to it.
+T=${TT_METAL_HOME:-$HOME/tt-metal}
+export PYTHONPATH=$T:$T/ttnn:${PYTHONPATH:-} TT_METAL_HOME=$T TT_METAL_RUNTIME_ROOT=$T
+exec "${TT_EMBER_VENV:-$HOME/tt-ember-venv}/bin/python" "$(dirname "${BASH_SOURCE[0]}")/ttnn_op_run.py" "$@"

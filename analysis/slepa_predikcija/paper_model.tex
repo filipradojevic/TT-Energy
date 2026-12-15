@@ -1,0 +1,745 @@
+\section{System Architecture}
+\label{sec:background}
+The architecture is described in detail in~\cite{ttisa}, with
+overviews in~\cite{vasiljevic2021,vasiljevic2024}; only the aspects
+used by the models are summarized here. Wormhole and Blackhole are spatial
+accelerators~\cite{taylor2026,vasiljevic2024}: each ASIC is a grid of
+Tensix cores, DRAM controllers, and peripheral blocks connected by two
+networks on chip (NoCs), NoC0 and NoC1. Each Tensix core has its own
+SRAM (1464\,KiB on Wormhole, 1536\,KiB on Blackhole~\cite{ttisa}), and there is no data-cache hierarchy. The measurements use one of the two
+ASICs of the Wormhole n300 card (64 Tensix cores each, 1\,GHz) and the
+single Blackhole ASIC of the p100a card (120 cores, 1.35\,GHz)~\cite{tt-wh,tt-bh}.
+
+Both NoCs are two-dimensional toruses with unidirectional
+links and dimension-order routing. NoC0 routes rightwards and
+downwards in the grid, NoC1 upwards and leftwards, so the route length between
+two blocks depends on the NoC and the transfer direction. Cores issue
+asynchronous reads, writes, multicast writes to a rectangle of cores,
+and atomic operations used for signaling. DRAM buffers are interleaved
+across the DRAM channels, and concurrent transfers share NoC links
+and channels, so transfer times depend on the number of active cores
+and on the NoC used.
+
+Each Tensix core has five small
+RISC-V processors that operate concurrently. In the most common
+programming model, used by TT-Metalium~\cite{ttmetal} and in this
+paper, two of them issue NoC
+transactions: the \textbf{reader} brings input data into the SRAM and
+the \textbf{writer} sends results out. Each of the other three
+controls one compute stage: \emph{unpack} loads operands from the SRAM
+into the source registers, \emph{math} processes them on the matrix
+unit (FPU) or the vector unit (SFPU) into the destination register,
+and \emph{pack} writes results back to the SRAM. In this paper, a
+\emph{kernel} denotes the reader, writer, and compute programs
+launched on the occupied cores. The stages exchange data through
+circular buffers in the SRAM and share the destination register
+through software semaphore acquire and release operations, so the slowest stage
+determines the throughput of a core.
+
+Most computation and data movement on
+Tensix use a tile as the fundamental unit: a $32\times32$ matrix
+stored as four $16\times16$ faces, whose elements share one data
+format. The memory layout of tiles and faces is illustrated
+in~\cite{tttiles}. This study uses only bf16 tiles (1 sign, 8
+exponent, and 7 mantissa bits), so each tile holds 1024 values and
+occupies
+\begin{equation}
+\Stile = 32\cdot32\cdot2 = 2048~\mathrm{B}.
+\label{eq:Stile}
+\end{equation}
+An \emph{element} denotes one scalar value within such a tile. All
+tile counts, transferred bytes, and per-element energies refer to
+this tile configuration.
+
+The reader and writer move data along the
+paths in Fig.~\ref{fig:paths}. In multicast, one core sends a block to
+several cores with a single request. Sharded data are placed in each
+core's SRAM before kernel execution and require no transfer.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{fig_paths.pdf}
+\caption{Data-movement paths within one chip: DRAM read ($r$),
+DRAM write ($w$), core-to-core transfer ($\mathrm{c2c}$),
+multicast ($\mathrm{mc}$), and data sharded in local SRAM
+($\mathrm{sh}$).}
+\label{fig:paths}
+\end{figure}
+
+
+
+\section{Time and Energy Model for Tenstorrent Accelerators}\label{sec:model}
+
+The model combines kernel and platform parameters to estimate the
+kernel execution time $T$ and the energy $E$ consumed during one
+kernel execution. Following Choi et al.~\cite{choi2013}, this energy
+is the sum of static and dynamic components:
+\begin{equation}
+E = \Estat + \Edyn .
+\label{eq:etot}
+\end{equation}
+
+% ----------------------------------------------------------------------
+\subsection{Static Energy}\label{sec:estat}
+
+
+The \textbf{static component} represents the baseline energy consumed
+throughout the kernel execution, regardless of the executed activity,
+due to leakage, clocking, and other platform activities:
+
+
+\begin{equation}
+\Estat = \Pfl T ,
+\label{eq:Estat}
+\end{equation}
+where $\Pfl$ is the constant power of the platform and $T$ is the
+kernel execution time. The constant power depends on the number of
+occupied cores $n$ and on the chip temperature $\Tchip$, mainly through
+leakage~\cite{price2016}. Over the operating range considered, it is
+approximated as
+\begin{equation}
+\Pfl(n,\Tchip) = a(n) + \beta\bigl(\Tchip-45\,^\circ\mathrm{C}\bigr) ,
+\label{eq:floor}
+\end{equation}
+where $a(n)$ is the constant power at 45\,$^\circ$C and $\beta$ is the
+temperature coefficient.
+
+\subsection{Kernel Execution Time}\label{sec:time}
+
+If the output tiles are distributed as evenly as possible over the
+occupied cores, the kernel execution time is
+\begin{equation}
+T = \ttile\left\lceil
+\frac{N}{
+  n
+}
+\right\rceil ,
+\label{eq:T}
+\end{equation}
+where $N$ is the total number of output tiles and $\ttile$ is the time
+between successive output tiles on one core once the pipeline is
+filled.
+
+
+Within a Tensix core, tiles buffered in SRAM decouple the
+reader, the three compute processors, and the writer.
+Following the bottleneck principle of the Roofline
+model~\cite{williams2009}, the slowest stage determines
+\begin{equation}
+\ttile = \max\bigl\{\kcopy\max(\tread,\twrite),\,\tcomp\bigr\},
+\label{eq:ttile}
+\end{equation}
+where $\tread$, $\twrite$, and $\tcomp$ are the reader, writer, and
+compute times per output tile, and $\kcopy$ is the slowdown coefficient
+when the reader and writer access DRAM at the same time.
+
+The reader brings input data to the cores through DRAM reads and,
+when operands are shared, by forwarding them to other cores. The writer
+moves results out through DRAM writes or transfers to another core.
+Each processor performs its transfers sequentially, so its total
+transfer time per output tile is
+\begin{equation}
+\tread = \sum_{p\in\mathcal{P}_r} t_p ,
+\qquad
+\twrite = \sum_{p\in\mathcal{P}_w} t_p ,
+\label{eq:trw}
+\end{equation}
+where $\mathcal{P}_r$ and $\mathcal{P}_w$ are the sets of transfer
+paths used by the reader and writer, respectively, as determined by the kernel
+code, and $t_p$ is the transfer time along path $p$ per output tile:
+\begin{equation}
+t_p = N_p\,\tau_p .
+\label{eq:tp}
+\end{equation}
+Here, $N_p$ is the number of tiles transferred along path $p$ per
+output tile and $\tau_p$ is the measured transfer time per tile on
+that path. Excluding sharded data, four paths contribute, with
+per-tile transfer times
+\begin{equation}
+\begin{aligned}
+&\tau_r(B_r,n), \quad \tau_w(B_w,n), \quad
+\tau_{\mathrm{c2c}}(B_{\mathrm{c2c}}),\\
+&\tau_{\mathrm{mc}}(k) = \tau_{\mathrm{mc,data}}(k)
+  + \frac{t_{\mathrm{sig}}(k)}{N_{\mathrm{blk}}} .
+\end{aligned}
+\label{eq:taup}
+\end{equation}
+On each path $p$, up to $B_p$ requests can be issued before waiting
+for their completion. A larger $B_p$ keeps more tiles in flight and
+reduces the time per tile until the path saturates. DRAM read and
+write times also depend on the NoC used and on $n$, since the cores
+compete for shared DRAM bandwidth. For multicast to $k$ receivers,
+$\tau_{\mathrm{mc,data}}$ is the data transfer time per tile,
+and $t_{\mathrm{sig}}$ is the time required for the receivers to signal
+free buffer space, once per block of $N_{\mathrm{blk}}$ tiles.
+
+The reader and writer run in parallel, but concurrent DRAM reads and
+writes can each be slower than when running alone. This effect is
+quantified by the slowdown coefficient
+\begin{equation}
+\kcopy = \frac{\tau_{\mathrm{copy}}}{\max\{\tau_r,\tau_w\}} \geq 1 ,
+\label{eq:kcopy}
+\end{equation}
+where $\tau_{\mathrm{copy}}$ is the measured time per tile when one
+tile is read from and one tile is written to DRAM concurrently,
+and $\tau_r$ and $\tau_w$ are the corresponding per-tile times
+measured separately. The slowdown coefficient reflects interference
+within the core and, at high core counts, contention for shared DRAM
+bandwidth. It depends on $n$, on the NoC assignment, and on the number
+of tiles read per tile written, $N_r/N_w$. When only one
+of the two processors accesses DRAM, the slowdown coefficient is
+set to $\kcopy=1$.
+
+
+The unpack, math, and pack processors also overlap, so the compute
+time per output tile is set by the slowest of these stages. Each
+processor executes its share of the synchronization serially with
+its own work, so the share of the slowest stage adds to its time:
+\begin{equation}
+\tcomp =
+\frac{N_{\mathrm{sync}}}{N}\,t_{\mathrm{sync}}
++ \max\bigl\{
+\alpha_{\mathrm{u}}\,t_{\mathrm{unpack}},\,
+t_{\mathrm{math}},\,
+\alpha_{\mathrm{p}}\,t_{\mathrm{pack}}
+\bigr\},
+\label{eq:tcomp}
+\end{equation}
+where $N_{\mathrm{sync}}$ is the number of synchronization events and
+$t_{\mathrm{sync}}$ is the exposed time per event. The coefficients
+$\alpha_{\mathrm{u}}$ and $\alpha_{\mathrm{p}}$ are the numbers of
+unpack and pack operations per output tile ($\alpha_{\mathrm{u}}=
+\alpha_{\mathrm{p}}=1$ for a single element-wise step). The math time
+per output tile sums over the compute steps; for element-wise steps,
+\begin{equation}
+t_{\mathrm{math}}
+=
+\sum_s\sum_{o\in\mathcal{O}_s}t_{\mathrm{op},o},
+\label{eq:tmath}
+\end{equation}
+where $\mathcal{O}_s$ is the set of operations performed in step $s$,
+and $t_{\mathrm{op},o}$ is the measured time per tile for operation
+$o$. For a matmul step, its contribution to $t_{\mathrm{math}}$ is
+$K\,t_{\mathrm{inner}}$, where $K$ is the number of input-tile
+products accumulated per output tile and $t_{\mathrm{inner}}$ is the
+time required to multiply two input tiles and accumulate their product
+into the output tile.
+
+The platform parameters that determine the kernel execution time are
+summarized in Table~\ref{tab:param}; they are measured once per
+accelerator with dedicated microbenchmarks and reused for all kernels.
+
+
+\begin{table}[h]
+\centering
+\caption{Platform parameters of the kernel execution time.}
+\label{tab:param}
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}l X c@{}}
+\toprule
+\rowcolor{thead}
+Parameter & Description & Unit \\
+\midrule
+$t_{\mathrm{sync}}$       & Exposed time per synchronization event & ns \\
+$t_{\mathrm{unpack}}$     & Unpack time per tile & ns \\
+$t_{\mathrm{pack}}$       & Pack time per tile & ns \\
+$t_{\mathrm{op},o}$       & Time per tile for element-wise operation $o$ & ns \\
+$t_{\mathrm{inner}}$      & Time per matmul inner-tile product & ns \\
+$\tau_r$                  & DRAM read time per tile & ns \\
+$\tau_w$                  & DRAM write time per tile & ns \\
+$\tau_{\mathrm{c2c}}$     & Core-to-core transfer time per tile & ns \\
+$\tau_{\mathrm{mc,data}}$ & Multicast data transfer time per tile sent & ns \\
+$t_{\mathrm{sig}}$        & Multicast signaling time per block & ns \\
+$\kcopy$                  & Slowdown coefficient for concurrent DRAM reads and writes & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+
+
+
+% ----------------------------------------------------------------------
+\subsection{Dynamic Energy}\label{sec:edyn}
+
+The \textbf{dynamic component} is the energy of synchronization,
+computation, and data movement:
+\begin{equation}
+\Edyn = \Esync + \Ecomp + \Emove .
+\label{eq:Edyn}
+\end{equation}
+
+
+The synchronization component accounts for the energy consumed by
+acquire and release operations that coordinate access to the destination
+registers among the unpack, math, and pack processors:
+\begin{equation}
+\Esync = N_{\mathrm{sync}}\,\varepsilon_{\mathrm{sync}},
+\label{eq:Esync}
+\end{equation}
+where $\varepsilon_{\mathrm{sync}}$
+is the measured energy per synchronization event.
+
+
+The compute energy is obtained by summing the energy consumed in each
+compute step of the kernel:
+\begin{equation}
+\Ecomp = \sum_s W_s\,\varepsilon_{\mathrm{comp},s},
+\label{eq:Ecomp}
+\end{equation}
+where $W_s$ is the number of elements processed in step $s$
+and $\varepsilon_{\mathrm{comp},s}$ is the energy required to process
+one element through that step. Each step unpacks its operands,
+applies one or more operations, and packs the result once, so
+\begin{equation}
+\varepsilon_{\mathrm{comp},s} =
+n_u\,\varepsilon_{\mathrm{unpack}}
++\sum_{o\in\mathcal{O}_s} \varepsilon_{\mathrm{op},o}
++\varepsilon_{\mathrm{pack}},
+\label{eq:ecomp}
+\end{equation}
+where $n_u$ is the number of unpack passes in the step, and
+$\varepsilon_{\mathrm{unpack}}$, $\varepsilon_{\mathrm{pack}}$, and
+$\varepsilon_{\mathrm{op},o}$ are the measured energies per element of
+unpacking, packing, and operation $o$, respectively.
+TT-Metalium primitives for FPU operations issue the unpack and FPU
+instructions together, because the hardware synchronizes the unpacker
+and the FPU implicitly and no software synchronization is needed
+between them. The measured energy of an FPU operation therefore already
+includes operand unpacking, so $n_u=0$ for FPU steps, whereas $n_u=1$ for unary
+SFPU steps, which act on operands unpacked beforehand. A matmul step
+is a special case in which $W_s$ counts the output elements; when
+partial results are packed and reloaded between blocks of the inner
+dimension, each block is a separate step.
+Each output tile accumulates $K$ products of $32\times32$ input
+tiles, and each product performs 32 multiply--accumulate operations
+per output element. The operation energy per output element is therefore
+\begin{equation}
+\varepsilon_{\mathrm{op},\mathrm{matmul}}
+= 32K\,\varepsilon_{\mathrm{MAC}},
+\label{eq:ematmul}
+\end{equation}
+where $\varepsilon_{\mathrm{MAC}}$ is the measured energy of one
+multiply--accumulate operation.
+
+
+The data-movement energy is the sum over the transfer paths:
+\begin{equation}
+\Emove = \sum_p Q_p\,\varepsilon_p,
+\qquad
+p\in\{r,w,\mathrm{c2c},\mathrm{mc}\},
+\label{eq:Emove}
+\end{equation}
+where $\varepsilon_p$ is the measured energy per byte delivered and
+$Q_p$ is the number of bytes delivered along path $p$:
+\begin{equation}
+Q_p = c_p\,\Stile\sum_s N_s\,N_{p,s}.
+\label{eq:Qp}
+\end{equation}
+Here, $N_s$ is the number of output tiles of step $s$, $N_{p,s}$ is the
+number of tiles sent along path $p$ per output tile, and $c_p$ is the
+number of deliveries per tile sent: $c_{\mathrm{mc}}=k$ for multicast
+and $c_p=1$ otherwise. Data kept in local SRAM, sharded or
+intermediate, contribute nothing.
+
+
+The platform parameters that, together with the kernel execution time
+$T$, determine the energy $E$ consumed during one kernel execution are
+summarized in Table~\ref{tab:paramE}.
+
+\begin{table}[h]
+\centering
+\caption{Platform parameters that determine the energy $E$ consumed
+during one kernel execution.}
+\label{tab:paramE}
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}l X c@{}}
+\toprule
+\rowcolor{thead}
+Parameter & Description & Unit \\
+\midrule
+$a(n)$ & Constant power at 45\,$^\circ$C with $n$ occupied cores & W \\
+$\beta$                         & Temperature coefficient of constant power & W/$^\circ$C \\
+$\varepsilon_{\mathrm{sync}}$   & Energy per synchronization event & nJ \\
+$\varepsilon_{\mathrm{unpack}}$ & Unpack energy per element & pJ \\
+$\varepsilon_{\mathrm{pack}}$   & Pack energy per element & pJ \\
+$\varepsilon_{\mathrm{op},o}$   & Energy per element for operation $o$ & pJ \\
+$\varepsilon_{\mathrm{MAC}}$    & Energy per multiply--accumulate operation & pJ \\
+$\varepsilon_r$                 & Energy per byte read from DRAM & pJ \\
+$\varepsilon_w$                 & Energy per byte written to DRAM & pJ \\
+$\varepsilon_{\mathrm{c2c}}$    & Energy per byte delivered to another core & pJ \\
+$\varepsilon_{\mathrm{mc}}$     & Energy per byte delivered to a multicast receiver & pJ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+
+\section{Experimental Methodology}
+\label{sec:methodology}
+\label{sec:setup}
+
+% Tabela premestena ovde (posle tab:paramE) da bi numeracija isla redom prvog citiranja.
+\begin{table*}[!t]
+\centering
+\caption{Measurement kernel and extraction rule for each platform
+parameter.}
+\label{tab:extraction}
+\footnotesize
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}m{30mm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\centering\arraybackslash}m{11mm}@{}}
+\toprule
+\rowcolor{thead}
+\textbf{Parameter} & \textbf{Kernel} & \textbf{Value obtained as} & \textbf{Cores} \\
+\midrule
+$a(n)$, $\beta$ & reference kernel: cores active, no arithmetic or data transfers; run on a warm, cold, and repeatedly heated board & fit of Eq.~\eqref{eq:floor}: one $a(n)$ per core count and a common $\beta$ & 1--56 \\
+\midrule
+$\tau_r$, $\tau_w$ & DRAM reads only; DRAM writes only; for each $n$, $B_p$, and NoC & execution time divided by the tiles transferred by the busiest core & 1--56 \\
+$\tau_{\mathrm{c2c}}$ & transfers between neighboring cores, for each $B_{\mathrm{c2c}}$ & execution time divided by the tiles transferred by the busiest core & 2--56 \\
+$\tau_{\mathrm{mc,data}}$, $t_{\mathrm{sig}}$ & one sender multicasts to $k$ receivers in each of seven rows, with blocks of $N_{\mathrm{blk}}=1$ and 64 tiles & Eq.~\eqref{eq:taup} for both block sizes, solved for $\tau_{\mathrm{mc,data}}$ and $t_{\mathrm{sig}}$ & $7(k{+}1)$ \\
+$\kcopy$ & DRAM reads and writes at the same time, with one and two tiles read per tile written, for both NoC assignments & Eq.~\eqref{eq:kcopy}, with $\tau_r$ and $\tau_w$ measured separately & 1--56 \\
+\midrule
+$t_{\mathrm{sync}}$ & synchronization + unpack + pack: one synchronization event per output tile & Eq.~\eqref{eq:tcomp} solved for $t_{\mathrm{sync}}$: execution time per output tile minus $\max\{t_{\mathrm{unpack}},t_{\mathrm{pack}}\}$ & 16 \\
+$\varepsilon_{\mathrm{sync}}$ & synchronization only: one synchronization event per output tile, no arithmetic or data transfers & dynamic energy divided by the number of output tiles & 56 \\
+$t_{\mathrm{unpack}}$, $t_{\mathrm{pack}}$, $t_{\mathrm{op},o}$, $t_{\mathrm{inner}}$ & the activity issued $R$ times per tile between two synchronization events & Eq.~\eqref{eq:tx}, with the same loop without the activity as reference (for SFPU operations, the loop with unpack only) and $N_x$ equal to $R$ times the number of tiles ($R=1$ for pack) & 16 \\
+$\varepsilon_{\mathrm{unpack}}$ & synchronization + unpack & difference from synchronization only, divided by the processed elements & 16 \\
+$\varepsilon_{\mathrm{pack}}$ & synchronization + unpack + pack & difference from the unpack variant, divided likewise & 16 \\
+$\varepsilon_{\mathrm{op},o}$, SFPU & unpack + operation $o$ + pack & difference from the unpack + pack variant, divided likewise & 16 \\
+$\varepsilon_{\mathrm{op},o}$, FPU & operation $o$, including operand unpacking, + pack & difference from synchronization only, divided likewise, minus $\varepsilon_{\mathrm{pack}}$ & 16 \\
+$\varepsilon_{\mathrm{MAC}}$ & two matmul variants with $K$ and $K'$ inner-tile products, for each math fidelity & difference per output tile divided by $(K-K')\,32^3$ & 16 \\
+\midrule
+$\varepsilon_r$, $\varepsilon_w$, $\varepsilon_{\mathrm{c2c}}$, $\varepsilon_{\mathrm{mc}}$ & the transfer-time kernels, with $B_p$ varied at a fixed core count & slope of Eq.~\eqref{eq:epsslope} at each $n$; median over $n=9$--56 for $\varepsilon_r$ and $\varepsilon_w$, value at $n=56$ for $\varepsilon_{\mathrm{c2c}}$ and $\varepsilon_{\mathrm{mc}}$ & 9--56 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The platform parameters of Tables~\ref{tab:param} and~\ref{tab:paramE}
+are measured on the Wormhole n300 and Blackhole p100a accelerators with
+dedicated kernels, each of which isolates one accelerator activity and
+repeats it many times, so that its time and energy can be extracted
+from the total kernel execution time and energy. Each experiment is repeated
+three times, and the median is reported; the DRAM sweeps and the
+cold- and heated-board runs, which consist of many more points, are
+run once or twice.
+
+Compute kernels keep their operand tiles in local SRAM, and their
+reader and writer perform no data transfers; data-movement kernels
+transfer tiles along one path without arithmetic. Input values for
+compute kernels are generated from the standard normal distribution
+$\mathcal{N}(0,1)$ using the 32-bit Mersenne Twister
+generator~\cite{matsumoto1998} with seed 42 (uniform values for the
+unpack and pack timing kernels), and data-movement kernels use
+uniformly distributed random values. Absolute values are used for
+logarithm and square-root inputs. The same generated data are reused
+across repetitions to ensure repeatability, while nonconstant inputs
+avoid switching patterns specific to constant data~\cite{weste2011}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{tt_ember_structure_v3.pdf}
+\caption{Measurement protocol. \texttt{ttem.py} writes the measurement
+plan, and \texttt{ttem\_run.sh} measures it in three passes, each
+starting from a reset, with one call of the unchanged TT-Ember
+orchestrator (\texttt{auto.py}) per point. \texttt{ttem.py} extracts
+the platform parameters from the per-interval results.}
+\label{fig:ttember}
+\end{figure*}
+
+All measurements are performed with \texttt{ttem}, a measurement tool
+developed for this work on top of TT-Ember~\cite{ttember}, which is
+used unchanged (Fig.~\ref{fig:ttember}). The script \texttt{ttem.py}
+writes a measurement plan, in which each point is one kernel variant
+on one core grid; the variant, the number of repetitions $R$, the input
+distribution, and the math fidelity are compile-time options set
+through environment variables. The driver \texttt{ttem\_run.sh}
+compiles every variant once, so that just-in-time compilation does not
+fall within a measured interval, sets the number of iterations of each
+point by a short probe run, and then measures the whole plan in three
+passes. Each pass starts with a reset of the accelerator with
+TT-SMI~\cite{ttsmi}, 10\,s of idle time, and a warm-up with a heavy
+matmul kernel, so the repetitions are separate passes rather than
+consecutive runs of the same point. The DRAM-transfer runs omit the
+warm-up; for the constant-power fit, the cold-board runs replace it
+with 600\,s of idle time, and the heated-board runs use six consecutive
+warm-ups. The core grid is varied up to 56 cores ($8\times7$) on both
+accelerators.
+
+For each point, the TT-Ember orchestrator (\texttt{auto.py}) runs the
+UMD telemetry utility~\cite{ttumd} in the background, which logs
+timestamped samples of the chip temperature $\Tchip$, the AI clock
+frequency (AICLK), the core supply voltage (VCORE), and the core
+current (TDC), among other values reported by the ARC
+firmware~\cite{ttfirmware}, while the application records the host
+start and end timestamps of every measured interval. The firmware
+refreshes the reported values only every 100\,ms, so, as with built-in
+GPU power sensors~\cite{burtscher2014,yang2024}, each interval must
+span many refresh periods. The number of iterations is therefore set
+so that every measured interval lasts about 30\,s, and the first and
+the last 5\,s of each interval are discarded. The kernel execution
+time $T$ is the length of the interval divided by the number of
+iterations, and the energy $E$ is the product of $T$ and the mean
+power VCORE$\cdot$TDC over the retained interval.
+
+The interval length and the trimming compensate for the response of
+the reported power to a kernel launch. Because the firmware filters
+the current readings, the reported power rises gradually and settles
+only 3--4\,s after launch on the n300 and about 1\,s on the p100a;
+over the first 5\,s, it underestimates the dynamic power by a median
+of 31\,\% and 12\,\%, respectively. The trimming, applied
+symmetrically at both ends, removes this transient, and the power over
+the retained 20\,s is stationary. The three passes also agree closely:
+the extracted times differ by a median of less than 0.2\,\%, and the
+energies by 1.8\,\% on the n300 and 3.1\,\% on the p100a.
+
+\newpage
+Compute times and energies are measured on 16 occupied cores. At this
+occupancy, the dynamic energy of each activity is large compared with
+the telemetry resolution, while the voltage and clock frequency remain
+constant for all kernels, as verified from the logged VCORE and AICLK;
+at higher occupancies, current-intensive kernels such as
+\texttt{matmul} may reach the firmware current or power
+limit~\cite{ttfirmware,tenstorrent-power-management}, which changes
+the operating point. The exception is $\varepsilon_{\mathrm{sync}}$, measured on 56 cores
+to maximize its contribution.
+
+The \texttt{ttem.py} script extracts the platform parameters from the
+per-interval values of $T$, $E$, and $\Tchip$; the kernel and the extraction rule
+for each parameter are summarized in Table~\ref{tab:extraction}. The
+constant-power parameters are obtained by fitting Eq.~\eqref{eq:floor}
+to reference-kernel runs on a warm, a cold, and a repeatedly heated
+board, which span a wide range of chip temperatures. Times and energies
+of compute activities are obtained from two kernels that are identical
+except for the activity under test, executed $N_x$ times:
+\begin{equation}
+t_x = \frac{T_x-T_{\mathrm{ref}}}{N_x},
+\label{eq:tx}
+\end{equation}
+and analogously for the dynamic energy, from which the static energy of
+a reference run on the same cores, corrected to the measured chip
+temperature with $\beta$, is removed first
+(Eqs.~\eqref{eq:etot} and~\eqref{eq:Estat}). Transfer kernels perform
+no computation or synchronization, so for them
+Eqs.~\eqref{eq:etot}--\eqref{eq:floor} and~\eqref{eq:Emove} give, after
+division by the execution time $T$,
+\begin{equation}
+\frac{E}{T}-\beta\bigl(\Tchip-45\,^\circ\mathrm{C}\bigr)
+= a(n)+\varepsilon_p\,\frac{Q_p}{T},
+\label{eq:epsslope}
+\end{equation}
+where $E/T$ is the measured average power and $Q_p/T$ the delivery
+rate. At a fixed core count, varying $B_p$ changes only $Q_p/T$, so,
+assuming that $\varepsilon_p$ does not depend on $B_p$, the measured
+points lie on a straight line whose slope is $\varepsilon_p$.
+
+
+
+\section{Measurement Results}
+\label{sec:results}
+
+
+This section reports the measured platform parameters of both
+accelerators in the order in which they enter the model: the constant
+power, the parameters of the kernel execution time, and those of the
+dynamic energy, followed by a validation of the model on kernels that
+were not used to measure them. Differences between the accelerators
+are expressed relative to the n300.
+
+% ----------------------------------------------------------------------
+\subsection{Constant Power}
+\label{sec:staticResults}
+
+At 45\,$^\circ$C, the p100a draws 53.0\,W with one occupied core,
+2.17 times the n300's 24.4\,W. On both accelerators, this power
+depends only weakly on core occupancy and more strongly on chip
+temperature (Fig.~\ref{fig:floor}).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth,keepaspectratio]{k_floor_whbh_compact.pdf}
+\caption{Constant power of the n300 and p100a, separated according to
+Eq.~\eqref{eq:floor}: (a) $a(n)-a(1)$ at 45\,$^\circ$C, with linear
+fits (dashed); (b) the measured constant power minus $a(n)$ for every
+run, with slope $\beta$ (lines). Error bars: $\pm1$ standard deviation.}
+\label{fig:floor}
+\end{figure}
+
+Constant power increases by only 29--35\,mW per additional core
+(Fig.~\ref{fig:floor}a), so core occupancy has little effect on
+the difference between the accelerators. The temperature
+coefficients are 0.34 and 0.50\,W/$^\circ$C for the n300 and p100a,
+respectively (Fig.~\ref{fig:floor}b). The n300 was measured at
+41--45\,$^\circ$C and the p100a at 46--57\,$^\circ$C, so the reference
+temperature of 45\,$^\circ$C lies at the edge of both ranges and $a(n)$
+is extrapolated by less than 1\,$^\circ$C.
+
+
+% ----------------------------------------------------------------------
+\subsection{Kernel Execution-Time Parameters}
+\label{sec:timeResults}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{k_dm_whbh.pdf}
+\caption{Data-movement timing parameters of the n300 and p100a:
+(a--d) DRAM read and write times per tile on NoC0 and NoC1;
+(e) slowdown coefficient $\kcopy$, median over $B_p$, for reads on
+NoC0 and writes on NoC1 (rd0/wr1), the opposite assignment (rd1/wr0),
+and two tiles read per tile written (2:1, hatched); (f) core-to-core
+transfer time per tile on 56 cores; (g,h) multicast data time per tile
+and signaling time per block.}
+\label{fig:dataMovementTime}
+\label{fig:time}
+\label{fig:kcopy}
+\label{fig:transfer}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{k_ops_whbh_cyc.pdf}
+\caption{Individual operations on the n300 and p100a.
+(a) Clock cycles per tile of each FPU and SFPU operation and per
+inner-tile product of matmul.
+(b) Energy per element, $\varepsilon_{\mathrm{op},o}$; FPU values
+include operand unpacking, and matmul values show
+$32\varepsilon_{\mathrm{MAC}}$.}
+\label{fig:ops}
+\label{fig:tops}
+\label{fig:eops}
+\end{figure*}
+
+The p100a is faster on every DRAM path
+(Fig.~\ref{fig:dataMovementTime}a--d).
+Both accelerators favor reads on NoC0 and writes on
+NoC1; reversing this assignment increases transfer time at 56
+cores by a factor of 2.5--3.1 on the n300 and 1.36--1.77 on the
+p100a. With the favorable assignment, concurrent reads and writes
+also compete for DRAM bandwidth, raising $\kcopy$ to 1.41 and
+1.36, respectively (Fig.~\ref{fig:dataMovementTime}e). Core-to-core transfers are faster on the p100a, particularly with
+multiple requests in flight (Fig.~\ref{fig:dataMovementTime}f).
+Its multicast data transfer is 2.6--2.8 times faster, but signaling
+takes approximately the same time on both accelerators
+(Fig.~\ref{fig:dataMovementTime}g,h). Consequently, the p100a's
+multicast advantage is small for single-tile blocks and becomes
+substantial for larger blocks.
+
+Synchronization, unpack, and pack, the stages common to every compute
+step, are all faster on the p100a (Table~\ref{tab:tstage}), although
+pack remains the slowest of these stages on both accelerators. Per
+clock cycle, synchronization and unpack take nearly the same time on
+both accelerators, so their speedup stems mainly from the higher clock
+frequency of the p100a, whereas pack, like addition, is also faster
+per cycle.
+
+\begin{table}[h]
+\centering
+\caption{Measured times of the stages common to a compute step.}
+\label{tab:tstage}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{6pt}
+\begin{tabularx}{\columnwidth}{X r r r r}
+\toprule
+\rowcolor{thead}
+ & \multicolumn{2}{c}{ns} & \multicolumn{2}{c}{cycles} \\
+\rowcolor{thead}
+Parameter & n300 & p100a & n300 & p100a \\
+\midrule
+$t_{\mathrm{sync}}$   & 21 & 14 & 21 & 19 \\
+$t_{\mathrm{unpack}}$ & 38 & 27 & 38 & 36 \\
+$t_{\mathrm{pack}}$   & 65 & 37 & 65 & 51 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\newpage
+
+Per tile, the individual FPU and SFPU operations and the inner-tile
+product of matmul take up to 54\,\% fewer clock cycles on the p100a,
+and multiplication practically the same number
+(Fig.~\ref{fig:ops}a); together with the higher clock frequency, their
+time decreases by 27--66\,\%. Addition, for example, takes 69 cycles
+on the n300 and 36 on the p100a, so it exceeds the pack time on the
+n300 but falls below it on the p100a, making pack the limiting stage
+of this element-wise step. For matmul, $t_{\mathrm{inner}}$ is
+measured with one inner-tile product per call, which unpacks both
+input tiles each time; with this access pattern, it remains at
+68--69 cycles across fidelities on the n300, whereas on the p100a it
+rises from 36 cycles for LoFi to 67 for HiFi4, so the p100a's
+advantage decreases as fidelity increases.
+
+% ----------------------------------------------------------------------
+\subsection{Dynamic-Energy Parameters}
+\label{sec:dynamicResults}
+
+The dynamic energy of the stages common to every compute step is
+lower on the p100a: the unpack energy per element is 67\,\% lower and
+the pack energy 82\,\% lower (Table~\ref{tab:estage}).
+Synchronization has no measurable energy on either accelerator: the
+synchronization-only kernel draws no more power than the reference
+loop, so its energy lies below the telemetry resolution.
+
+\begin{table}[h]
+\centering
+\caption{Measured energies of the stages common to a compute step.}
+\label{tab:computeStages}
+\label{tab:estage}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{6pt}
+\begin{tabularx}{\columnwidth}{X r r c}
+\toprule
+\rowcolor{thead}
+Parameter & n300 & p100a & Unit \\
+\midrule
+$\varepsilon_{\mathrm{sync}}$   & --  & --   & nJ \\
+$\varepsilon_{\mathrm{unpack}}$ & 31.1 & 10.3 & pJ \\
+$\varepsilon_{\mathrm{pack}}$   & 26.9 & 4.7  & pJ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The energy per element of every individual operation is 48--86\,\%
+lower on the p100a, most notably for the SFPU functions
+(Fig.~\ref{fig:ops}b); the exact gelu falls from 606 to 159\,pJ.
+For matmul, $\varepsilon_{\mathrm{MAC}}$ is 63--64\,\% lower at every
+fidelity, and HiFi4 costs about 2.5 times more per MAC than LoFi on
+both accelerators.
+
+
+The energy per byte delivered along each data-movement path is
+44--66\,\% lower on the p100a (Table~\ref{tab:epsmem}). On both
+accelerators, a DRAM transfer costs three to
+eight times more on-chip energy per byte than a core-to-core or
+multicast transfer, even without the energy of the external memory
+devices.
+
+\begin{table}[h]
+\centering
+\caption{Measured energy per byte delivered along each path of
+Fig.~\ref{fig:paths}.}
+\label{tab:epsmem}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{6pt}
+\begin{tabularx}{\columnwidth}{X r r c}
+\toprule
+\rowcolor{thead}
+Parameter & n300 & p100a & Unit \\
+\midrule
+$\varepsilon_r$              & 46.6 & 26.2 & pJ/B \\
+$\varepsilon_w$              & 50.0 & 23.4 & pJ/B \\
+$\varepsilon_{\mathrm{c2c}}$ & 13.7 & 4.7  & pJ/B \\
+$\varepsilon_{\mathrm{mc}}$  & 8.9  & 3.4  & pJ/B \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ----------------------------------------------------------------------
