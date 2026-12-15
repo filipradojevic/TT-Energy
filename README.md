@@ -39,10 +39,11 @@ set B (p100a) was derived from `create_simple_matmul_program_config` of commit `
 T_chip) comes from the ARC firmware, refreshed about every 100 ms; another firmware can change both the refresh and
 the constant power of the board.
 
-Check on hardware (15 Dec 2026, an n300 in another lab, one point per plan, 10 s intervals, `TTEM_RESET=0`): step 1 run
-through `ttem` (base, dmcal, gapmc, noc2, pod) and step 2 (floor, set A, B, N, floor) gave the iteration times of our
-campaigns within 0.7 % and powers within 1 W. Not checked there: `install_examples.sh` on the pinned commit (that host
-had no C++ toolchain, so its existing builds were used) and the `lad` points (that build predates the mode).
+Check on hardware (15 Dec 2026, one point per plan, 10 s intervals): (1) on the n300 of our campaigns, a fresh clone of
+the pinned tt-metal, `./build_metal.sh` (28 min), `install_examples.sh` (1.5 min) and the base and `lad` points through
+`ttem` with board resets gave the powers of our campaign exactly and its iteration times within 1 %; (2) on an n300 in
+another lab with its existing builds (`TTEM_RESET=0`), step 1 (base, dmcal, gapmc, noc2, pod) and step 2 (floor, set A,
+B, N, floor) gave our iteration times within 0.7 % and powers within 1 W.
 
 ## Setup (on the machine with the card)
 
@@ -147,8 +148,8 @@ published parameter values (`slepa_predikcija/params.py`); the procedure is in `
   `r30_<b>/floorT_model.json` (an earlier floor fit, used only for power columns the paper does not use); the set B
   p100a matmul program configuration and the TT-NN core counts (64 n300, 110 p100a); the set B broadcast correction and
   the set N matmul unpack factor in `r30_valid/poredi_r30val_final.py` (documented there).
-- `ttem extract` also reads `ttem/paper_ref/` for its comparison column `paper_table` only; `3_analyze.sh` passes your
-  floor fit with `--beta-json`.
+- `ttem extract` takes its comparison column (`paper`, `paper_table`) from the r30 tables in `reference/`;
+  `3_analyze.sh` passes your floor fit with `--beta-json`.
 
 ## Folder names
 

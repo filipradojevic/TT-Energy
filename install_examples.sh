@@ -30,6 +30,9 @@ for d in prim floorx dmcal nocx high_power_matmul ex2 ex3; do
     echo "add_subdirectory(\${CMAKE_CURRENT_SOURCE_DIR}/$d)" >> "$PE/CMakeLists.txt"
 done
 cd "$TTM"
+# build_metal.sh leaves the programming examples out unless --build-programming-examples; switch them on in this build
+grep -q "^BUILD_PROGRAMMING_EXAMPLES:BOOL=ON" build_Release/CMakeCache.txt ||
+  cmake -B build_Release -DBUILD_PROGRAMMING_EXAMPLES=ON > /dev/null
 # ninja re-runs cmake by itself when CMakeLists.txt changed (a new add_subdirectory line)
 ninja -C build_Release metal_example_prim metal_example_floorx metal_example_dmcal metal_example_nocx metal_example_high_power_matmul metal_example_ex2 metal_example_ex3
 cp "$REPO/examples/ttnnop/metal_example_ttnnop" "$REPO/examples/ttnnop/ttnn_op_run.py" build_Release/programming_examples/

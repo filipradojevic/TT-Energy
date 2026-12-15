@@ -29,7 +29,7 @@ Which points one operation needs (kernel faza3/prim, program metal_example_prim,
     op     lad <op>             + the operation            -> SFPU: op - cp ; FPU: (op - s0) - eps_pack ; matmul: (K32 - K8) / MACs
   time, R issues per acquire (opf_compute.cpp):  t_op = [T(op) - T(ref)] / (128 tiles x K), ref = base (FPU) or copy (SFPU)
   stage times (opcal_compute.cpp):               t_unpack = [T(unpack K=32) - T(base)] / 32,  t_pack = T(pack) - T(base)
-Energy per point: E - [P_base + beta (T_chip - T_chip,base)] T, beta from the paper's floor fit (paper_ref/pod_final_beta_<board>.json).
+Energy per point: E - [P_base + beta (T_chip - T_chip,base)] T, beta from the paper's floor fit (reference/r30_<board>/pod_final_beta_<board>.json).
 Every repetition is evaluated on its own; the table gives the median over repetitions and their standard deviation.
 """
 import argparse, csv, datetime, json, os, re, subprocess, sys
@@ -38,7 +38,7 @@ import numpy as np, pandas as pd, warnings
 warnings.filterwarnings("ignore", message="Mean of empty slice")
 
 HERE = Path(__file__).resolve().parent
-VAL = HERE / "paper_ref"      # parameter tables of the paper (comparison) and its floor fit beta
+REF = HERE.parent / "reference"   # the paper's r30 tables (comparison column) and its floor fit beta
 RUNS = HERE / "runs"
 CONF = json.loads((HERE / "ttem.conf.json").read_text()) if (HERE / "ttem.conf.json").exists() else {}
 SRV = CONF.get("remote_dir", str(HERE / "server_runs"))     # working folder of ttem on the accelerator host
@@ -373,7 +373,7 @@ def extract(a):
         out = HERE / "results" / f"{board}_{a.op.replace(',', '-')}_paper_data"; title = f"{board}, {a.op} (paper campaigns)"
     if getattr(a, "out", None): out = Path(a.out)                       # artifact: output folder chosen by the caller
     # artifact: --beta-json selects the floor fit (the final paper uses the r30 fit of pod_final.py, paper/scripts/r30_<board>)
-    beta = json.load(open(getattr(a, "beta_json", None) or VAL / f"pod_final_beta_{board}.json"))["beta_W_per_C"]
+    beta = json.load(open(getattr(a, "beta_json", None) or REF / f"r30_{board}" / f"pod_final_beta_{board}.json"))["beta_W_per_C"]
     m = pd.DataFrame([p for r in roots for p in read_points(r)])
     if m.empty: sys.exit("no measured points found")
     m = m[(m.fmt == "bf16") & (m.ie.astype(str) == "0")].copy()
@@ -490,12 +490,12 @@ def table(r, out, title, m=None):
     rows = []
     for _, x in r.iterrows():
         sym, unit, k = paper_symbol(x.param); d = x["diff_%"]
-        rows.append({"parametar": sym, "jedinica": unit, "jezgra": int(x.n), "izmereno": fmt(x.value * k), "u radu": fmt(x.paper * k),
-                     "razlika": f"{round(d, 1) + 0.0:+.1f} %" if np.isfinite(d) else "—", "radna tačka": "DVFS" if x.dvfs else ""})
+        rows.append({"parameter": sym, "unit": unit, "cores": int(x.n), "measured": fmt(x.value * k), "paper": fmt(x.paper * k),
+                     "difference": f"{round(d, 1) + 0.0:+.1f} %" if np.isfinite(d) else "—", "operating point": "DVFS" if x.dvfs else ""})
     w = pd.DataFrame(rows)
-    md = [f"# {title}", "", f"Izmereno: medijana preko ponavljanja. U radu: kampanja rada za isti broj jezgara "
-          f"(tabele rada daju ε_sync na 56 jezgara, ostalo na 16). Razlika = (izmereno − rad) / rad. "
-          f"DVFS: firmver je spustio VCORE (> {V_DROP * 1000:.0f} mV) ili AICLK u nekoj od tačaka parametra.", "",
+    md = [f"# {title}", "", f"Measured: median over repetitions. Paper: the paper's campaign at the same core count "
+          f"(the paper's tables give ε_sync at 56 cores, the rest at 16). Difference = (measured − paper) / paper. "
+          f"DVFS: the firmware lowered VCORE (> {V_DROP * 1000:.0f} mV) or AICLK in one of the parameter's points.", "",
           "| " + " | ".join(w.columns) + " |", "|" + "---|" * len(w.columns)]
     md += ["| " + " | ".join(str(v) for v in row) + " |" for row in w.values]
     (out / "params_table.md").write_text("\n".join(md) + "\n")
@@ -544,7 +544,7 @@ def pdf_report(r, w, m, title, path):
     N = (None, False, None)
     with PdfPages(path) as pdf:
         # 1) comparison with the paper on the core counts the paper reports (16, and 56 for eps_sync)
-        sel = (w.jezgra.isin([16, 56])).to_numpy()
+        sel = (w.cores.isin([16, 56])).to_numpy()
         cw, cr = w[sel], r[sel]
         cells = [[str(v) for v in row] for row in cw.values]; style = []
         for (_, x), row in zip(cr.iterrows(), cells):
@@ -553,12 +553,12 @@ def pdf_report(r, w, m, title, path):
             elif np.isfinite(d): s[5] = (RED, True, None) if d > BAD_PCT else (YELLOW, False, None) if d > WARN_PCT else N
             if x.dvfs: s[6] = (RED, True, None)
             style.append(s)
-        draw(pdf, f"{title}: poređenje sa radom", list(w.columns), cells, style, [1.6, 0.7, 0.6, 0.85, 0.85, 0.85, 0.9],
-             f"izmereno: medijana preko ponavljanja;  razlika = (izmereno − rad) / rad;  žuto {WARN_PCT:g}–{BAD_PCT:g} %, crveno > {BAD_PCT:g} %;  — = nema u radu\n"
-             r"u radu: kampanja rada za isti broj jezgara; tabele rada daju $\varepsilon_{\mathrm{sync}}$ na 56 jezgara (na 16 je ispod rezolucije telemetrije), "
-             "ostalo na 16 (sivo = ne poredi se);  DVFS = firmver je promenio radnu tačku")
+        draw(pdf, f"{title}: comparison with the paper", list(w.columns), cells, style, [1.6, 0.7, 0.6, 0.85, 0.85, 0.85, 0.9],
+             f"measured: median over repetitions;  difference = (measured − paper) / paper;  yellow {WARN_PCT:g}–{BAD_PCT:g} %, red > {BAD_PCT:g} %;  — = not in the paper\n"
+             r"paper: the paper's campaign at the same core count; the paper's tables give $\varepsilon_{\mathrm{sync}}$ at 56 cores (at 16 it is below the telemetry resolution), "
+             "the rest at 16 (grey = not compared);  DVFS = the firmware changed the operating point")
         # 2) every parameter per core count; red = operating point changed (DVFS) in a point the value was computed from
-        for kind, name in (("eps_", "Energije"), ("t_", "Vremena")):
+        for kind, name in (("eps_", "Energies"), ("t_", "Times")):
             q = r[r.param.str.startswith(kind)]
             if q.empty: continue
             ns = sorted(q.n.unique())
@@ -572,12 +572,12 @@ def pdf_report(r, w, m, title, path):
                         row.append(fmt(x.value[n] * k)); s.append((RED, True, None) if x.dvfs[n] else N)
                     else: row.append(""); s.append(N)
                 cells.append(row); style.append(s)
-            draw(pdf, f"{title}: {name.lower()} po broju jezgara", ["parametar", "jedinica", "u radu"] + [str(n) for n in ns], cells, style,
+            draw(pdf, f"{title}: {name.lower()} per core count", ["parameter", "unit", "paper"] + [str(n) for n in ns], cells, style,
                  [1.5, 0.6, 0.65] + [0.62] * len(ns),
-                 f"vrednost u jedinici iz kolone; medijana preko ponavljanja;  u radu: vrednost iz tabela rada "
-                 r"(16 jezgara, $\varepsilon_{\mathrm{sync}}$ 56)" + "\n"
-                 f"crveno = firmver je promenio radnu tačku (VCORE niži za više od {V_DROP * 1000:.0f} mV od kernela bez rada ili AICLK ispod nominalnog) "
-                 "u nekoj od tačaka iz kojih je vrednost izračunata")
+                 f"value in the unit of the column; median over repetitions;  paper: value from the paper's tables "
+                 r"(16 cores, $\varepsilon_{\mathrm{sync}}$ 56)" + "\n"
+                 f"red = the firmware changed the operating point (VCORE more than {V_DROP * 1000:.0f} mV below the idle kernel, or AICLK below nominal) "
+                 "in one of the points the value was computed from")
         # 3) the operating point of every measured point: VCORE, and AICLK when it was lowered
         if m is not None and len(m) and "dvfs" in m:
             m = m.copy(); m["kernel"] = m.point.str.replace(r"_(n|[A-Z])\d+$", "", regex=True)
@@ -597,10 +597,10 @@ def pdf_report(r, w, m, title, path):
                     row.append(v); s.append((RED, True, None) if x.dvfs.any() else N)
                 cells.append(row); style.append(s)
             ns = sorted(m.n.unique())
-            draw(pdf, f"{title}: radna tačka (VCORE mV / AICLK MHz)", ["tačka"] + [str(n) for n in ns], cells, style,
+            draw(pdf, f"{title}: operating point (VCORE mV / AICLK MHz)", ["point"] + [str(n) for n in ns], cells, style,
                  [1.6] + [0.62] * len(ns),
-                 f"medijana preko ponavljanja;  AICLK je naveden samo kad je ispod nominalnog;  crveno = VCORE niži za više od {V_DROP * 1000:.0f} mV od kernela bez rada (base) ili AICLK ispod nominalnog, "
-                 "u bar jednom ponavljanju", left=0)
+                 f"median over repetitions;  AICLK shown only when below nominal;  red = VCORE more than {V_DROP * 1000:.0f} mV below the idle kernel (base) or AICLK below nominal, "
+                 "in at least one repetition", left=0)
 
 def pdf_from_csv(a):
     """ttem.py pdf <run | params.csv>: rebuild params.pdf from an existing params.csv (and points.csv) without recomputing."""
@@ -614,7 +614,7 @@ def paper_value(board, p, n):
     """The value of the same parameter in the paper's campaigns for n cores (NaN if the paper did not measure it)."""
     name = p.rsplit(" [", 1)[0]
     try:
-        lad = pd.read_csv(VAL / f"lad_tabela_{board}.csv")
+        lad = pd.read_csv(REF / "r30_valid" / f"lad_tabela_{board}.csv")
         L = lambda c: float(lad[(lad.const == c) & (lad.n == n)].value.iloc[0])
         if "check" in name: return np.nan
         if name == "eps_step": return L("step")
@@ -623,13 +623,13 @@ def paper_value(board, p, n):
         if name.startswith("eps_MAC"): return L(f"mac:{name.split()[1]}")
         if name.startswith("eps_"): op = name[4:]; return L(("sfpu:" if op in SFPU else "fpu:") + op)
         if name in ("t_unpack", "t_pack"):
-            oc = pd.read_csv(VAL / f"opcal_tabela_{board}.csv")
+            oc = pd.read_csv(REF / "r30_valid" / f"opcal_tabela_{board}.csv")
             return float(oc[(oc.op == name[2:]) & (oc.dst == "same") & (oc.cores == n)].t_op_ns_med.iloc[0])
         if name.startswith("t_step"):
             nm = {"lad_s0": "step", "lad_c": "unpack", "lad_cp": "pack"}[name.split()[1]]; return float(lad[(lad.const == nm) & (lad.n == n)].t_ns.iloc[0])
         if name == "t_sync":
             return paper_value(board, "t_step lad_cp", n) - max(paper_value(board, "t_unpack", n), paper_value(board, "t_pack", n))
-        v = pd.read_csv(VAL / f"valops_tabela_{board}.csv")
+        v = pd.read_csv(REF / "r30_obe" / f"valops_tabela_{board}.csv")
         if name.startswith("t_op matmul") and n == 16: return float(v[v.key == f"opf_matmul{name.split()[2]}"].t_A16.iloc[0])
         if name.startswith("t_") and n == 16: return float(v[v.key == f"opf_{name[2:]}"].t_A16.iloc[0])
     except (FileNotFoundError, IndexError, KeyError):
@@ -665,7 +665,7 @@ if __name__ == "__main__":
     p = sp.add_parser("start"); p.add_argument("run"); p.add_argument("--host", required=True); p.add_argument("--no-watch", action="store_true")
     sp.add_parser("pdf").add_argument("target", help="run name, run folder or a params.csv")
     p = sp.add_parser("extract"); p.add_argument("run", nargs="?"); p.add_argument("--board"); p.add_argument("--op"); p.add_argument("--data", nargs="*")
-    p.add_argument("--beta-json", help="floor fit to use (pod_final_beta_<board>.json); default paper_ref/")
+    p.add_argument("--beta-json", help="floor fit to use (pod_final_beta_<board>.json); default reference/r30_<board>/")
     p.add_argument("--out", help="output folder (default results/<board>_<op>_paper_data or <run>/results)")
     a = ap.parse_args()
     if a.cmd == "plan": write_plan(a)

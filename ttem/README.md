@@ -2,7 +2,7 @@
 
 `ttem.py` measures the compute parameters of one operation (ε_step, ε_unpack, ε_pack, ε_op, t_unpack, t_pack, t_sync, t_op)
 on one board. It writes a plan, starts it on the accelerator host, downloads the results and extracts the parameters with
-the formulas of the paper, then compares them with the paper (`paper_ref/`).
+the formulas of the paper, then compares them with the paper (its r30 tables in `../reference/`).
 
 The constant-power, DRAM and NoC campaigns are run with `ttem.py campaign <plan>` (plans in `../plans/`, see
 `../1_measure_params.sh`) and extracted by the scripts in `../analysis/` (`../3_analyze.sh`).
@@ -46,7 +46,7 @@ A stopped run can be started again; points with output are skipped.
 ## Extraction
 
 Energy of a point: E − [P_base + β (T_chip − T_chip,base)]·T, with P_base from the floor point of the same repetition
-and core count and β from the paper's floor fit (`paper_ref/pod_final_beta_<board>.json`).
+and core count and β from the paper's floor fit (`../reference/r30_<board>/pod_final_beta_<board>.json`).
 
 | parameter | points | rule |
 |---|---|---|
