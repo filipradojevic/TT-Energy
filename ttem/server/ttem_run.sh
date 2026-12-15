@@ -45,8 +45,13 @@ import sys, re, datetime as d
 s = sys.stdin.read(); a = re.findall(r'Start time:\s+(\S+ \S+)', s); b = re.findall(r'End time:\s+(\S+ \S+)', s)
 print((d.datetime.fromisoformat(b[-1]) - d.datetime.fromisoformat(a[-1])).total_seconds() if a and b else '')"
 }
-reset(){ pkill -9 -f metal_example 2>/dev/null; sleep 2; tt-smi -r < /dev/null >>"$LOG" 2>&1; sleep "${1:-10}"; }
-rows(){ tail -n +2 plan.csv | grep -v '^\s*$'; }
+check_ok(){ # every key=value of the plan's check column appears as a word in the program's banner (any order)
+  local t; for t in $2; do grep -qwF -- "$t" "$1" 2>/dev/null || return 1; done; }
+reset(){ # TTEM_RESET=0 (server_env) skips tt-smi -r on hosts where board resets are not allowed or hang
+  pkill -9 -f metal_example 2>/dev/null; sleep 2
+  if [ "${TTEM_RESET:-1}" = 1 ]; then timeout 600 tt-smi -r < /dev/null >>"$LOG" 2>&1 || log "WARN tt-smi -r failed or timed out"; fi
+  sleep "${1:-10}"; }
+rows(){ tail -n +2 plan.csv | tr -d '\r' | grep -v '^\s*$'; }   # tolerate CRLF plans (edited on Windows)
 
 # ---- wait in line while the card is busy (another ttem run holds the lock, or a program / old driver is running)
 exec 9>"$HERE/../.card.lock"            # one lock per ttem folder on the host
@@ -116,7 +121,7 @@ for k in $(seq 1 "$REPS"); do
     fi
     s=ok
     [ -f "$D/regular/program_intervals.csv" ] || s=fail
-    [ "$s" = ok ] && ! grep -qF "$check" "$D/regular/summary.txt" 2>/dev/null && { s=mismatch; log "PARAM MISMATCH $point $grid: expected '$check'"; }
+    [ "$s" = ok ] && ! check_ok "$D/regular/summary.txt" "$check" && { s=mismatch; log "PARAM MISMATCH $point $grid: expected '$check'"; }
     echo "$point,$grid,$k,$s,$(date +%T)" >> "$ST"; log "$s $point $grid rep $k"
   done
 done

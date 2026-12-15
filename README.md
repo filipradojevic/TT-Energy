@@ -10,7 +10,7 @@ Fig. 6), and compare your results with ours (`reference/`).
 2_measure_validation.sh  step 2: the validation measurements of one board (sets A, B, N)                ~10 h per board
 3_analyze.sh             step 3: parameters, figures, validation, comparison with reference/ (no card)  ~1.5 min
 
-examples/        measurement programs (TT-Metal programming examples): prim, dmcal, nocx, high_power_matmul, ex2, ex3,
+examples/        measurement programs (TT-Metal programming examples): prim, floorx, dmcal, nocx, high_power_matmul, ex2, ex3,
                  ttnnop (one TT-NN operation as a workload)
 install_examples.sh   copies examples/ into a tt-metal checkout and builds them
 patches/         our changes to high_power_matmul (warm-up kernel), relative to the version we started from
@@ -33,25 +33,35 @@ config.sh        paths on the card host (tt-metal, TT-Ember, venv, output)
 | analysis host | Python 3.9, numpy, pandas, matplotlib | |
 
 TT-Metal: the exact commit of the measurement builds was not recorded. The validation build dates from 17 Oct 2026;
-the closest known commit is `9035107be4` (tt-metal main, 15 Oct 2026). The matmul program configuration of validation
+the closest known commit is `9035107be4` (tt-metal main, 15 Oct 2026), to which the submodule `third_party/tt-metal`
+is pinned. The matmul program configuration of validation
 set B (p100a) was derived from `create_simple_matmul_program_config` of commit `1dca802d33`. The telemetry (TDC, VCORE,
 T_chip) comes from the ARC firmware, refreshed about every 100 ms; another firmware can change both the refresh and
 the constant power of the board.
 
+Check on hardware (15 Dec 2026, an n300 in another lab, one point per plan, 10 s intervals, `TTEM_RESET=0`): step 1 run
+through `ttem` (base, dmcal, gapmc, noc2, pod) and step 2 (floor, set A, B, N, floor) gave the iteration times of our
+campaigns within 0.7 % and powers within 1 W. Not checked there: `install_examples.sh` on the pinned commit (that host
+had no C++ toolchain, so its existing builds were used) and the `lad` points (that build predates the mode).
+
 ## Setup (on the machine with the card)
 
 Needed: a Linux machine with an n300 or p100a (firmware 19.12.0 for the closest match), `tt-smi` in `PATH`, and the card
-not used by anyone else during a run (every pass resets it). No account, host name or path of ours is needed.
+not used by anyone else during a run (every pass resets it); on hosts where `tt-smi -r` is not allowed or hangs, set `"TTEM_RESET": "0"` in `server_env` (a deviation from our protocol). No account, host name or path of ours is needed.
 
-1. Build tt-metal: `./build_metal.sh` (gives `build_Release/`, including `tools/umd/telemetry`).
+1. Build tt-metal: `git submodule update --init --recursive third_party/tt-metal`, then `./build_metal.sh` in it
+   (gives `build_Release/`, including `tools/umd/telemetry`). An existing checkout works too (step 3).
 2. Python venv for TT-Ember: tt-metal's `./create_venv.sh`, then `pip install numpy pandas matplotlib` into it.
-3. Paths, if they differ from the defaults `~/tt-metal` and `~/tt-ember-venv`:
+3. Paths, if they differ from the defaults (the built submodule, else `~/tt-metal`; `~/tt-ember-venv`):
    `export TT_METAL_HOME=/path/to/tt-metal TT_EMBER_VENV=/path/to/venv` (or edit `config.sh`).
 4. `bash install_examples.sh` (adds the programs to `tt_metal/programming_examples`, builds them, installs the
    `ttnnop` launcher).
 
+On a machine with several cards, pick one with `export TT_VISIBLE_DEVICES=<id>` (`tt-smi -ls`).
+
 Everything then runs on this machine (`local` in step 1). To start the measurements from another computer over ssh
-instead, copy `ttem/ttem.conf.example.json` to `ttem/ttem.conf.json` and enter your host there (`ttem/README.md`).
+instead, copy `ttem/ttem.conf.example.json` to `ttem/ttem.conf.json` and enter your host there (`ttem/README.md`);
+every variable in its `server_env` is exported on the host before a run (e.g. `TT_VISIBLE_DEVICES`, `TT_METAL_CACHE`, `PATH`).
 
 ## Step 1: platform parameters
 

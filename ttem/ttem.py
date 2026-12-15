@@ -178,19 +178,26 @@ def find_run(x):
     hits = list(RUNS.glob(f"*/{x}"))
     return hits[0] if hits else sys.exit(f"run {x} not found under {RUNS}")
 
+def site_conf(host):
+    """Settings for ttem_run.sh on the card host: server_env of ttem.conf.json; on the card host itself ("local") the paths
+    may also come from the environment, and TT-Ember defaults to the copy in this repository."""
+    env = dict(SERVER_ENV)
+    if host == "local":
+        for k in ("TT_METAL_HOME", "TT_EMBER_DIR", "TT_EMBER_VENV"):
+            if k in os.environ: env.setdefault(k, os.environ[k])
+        env.setdefault("TT_EMBER_DIR", str(HERE.parent / "third_party" / "ember-tools-sweep"))
+        sub = HERE.parent / "third_party" / "tt-metal"                    # the submodule, once built
+        if (sub / "build_Release").is_dir(): env.setdefault("TT_METAL_HOME", str(sub))
+    return "".join(f"export {k}='{v}'\n" for k, v in env.items()).encode()
+
 def start(d, man, host, watch=True):
-    man["host"] = host; (d / "manifest.json").write_text(json.dumps(man, indent=1))
+    man["host"] = host; man["server_dir"] = f"{SRV}/runs/{man['board']}/{man['run']}"   # from the settings in force at start
+    (d / "manifest.json").write_text(json.dumps(man, indent=1))
     srv = man["server_dir"]
     # upload to a temporary name and mv: a driver that is already running keeps reading its old file
     r = ssh(host, f"mkdir -p {SRV}/bin && cat > {SRV}/bin/.ttem_run.sh.$$ && mv {SRV}/bin/.ttem_run.sh.$$ {SRV}/bin/ttem_run.sh", stdin=(HERE / "server/ttem_run.sh").read_bytes())
     if r.returncode: sys.exit(f"upload of the driver failed: {r.stderr.decode()}")
-    env = dict(SERVER_ENV)
-    if host == "local":   # on the card host itself: paths from the environment, TT-Ember from this repository
-        for k in ("TT_METAL_HOME", "TT_EMBER_DIR", "TT_EMBER_VENV"):
-            if k in os.environ: env.setdefault(k, os.environ[k])
-        env.setdefault("TT_EMBER_DIR", str(HERE.parent / "third_party" / "ember-tools-sweep"))
-    site = "".join(f"export {k}='{v}'\n" for k, v in env.items()).encode()
-    r = ssh(host, f"cat > {SRV}/bin/site.conf", stdin=site)
+    r = ssh(host, f"cat > {SRV}/bin/site.conf", stdin=site_conf(host))
     if r.returncode: sys.exit(f"upload of site.conf failed: {r.stderr.decode()}")
     tar = subprocess.run(["tar", "cf", "-", "-C", str(d), "plan.csv", "run.conf", "manifest.json"], capture_output=True,
                          env={**os.environ, "COPYFILE_DISABLE": "1"}).stdout

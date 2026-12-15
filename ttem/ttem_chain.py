@@ -22,11 +22,12 @@ r = ttem.ssh(a.host, f"mkdir -p {ttem.SRV}/bin && cat > {ttem.SRV}/bin/.ttem_run
              stdin=(ttem.HERE / "server/ttem_run.sh").read_bytes())
 if r.returncode: sys.exit(f"upload of the driver failed: {r.stderr.decode()}")
 # artifact: paths on the host (server_env of ttem.conf.json), as in ttem.start()
-r = ttem.ssh(a.host, f"cat > {ttem.SRV}/bin/site.conf", stdin="".join(f"export {k}='{v}'\n" for k, v in ttem.SERVER_ENV.items()).encode())
+r = ttem.ssh(a.host, f"cat > {ttem.SRV}/bin/site.conf", stdin=ttem.site_conf(a.host))
 if r.returncode: sys.exit(f"upload of site.conf failed: {r.stderr.decode()}")
 dirs = []
 for run in a.runs:
     d = ttem.find_run(run); man = json.loads((d / "manifest.json").read_text()); man["host"] = a.host
+    man["server_dir"] = f"{ttem.SRV}/runs/{man['board']}/{man['run']}"   # from the settings in force at start (plans may be written before ttem.conf.json)
     (d / "manifest.json").write_text(json.dumps(man, indent=1))
     tar = subprocess.run(["tar", "cf", "-", "-C", str(d), "plan.csv", "run.conf", "manifest.json"], capture_output=True,
                          env={**os.environ, "COPYFILE_DISABLE": "1"}).stdout

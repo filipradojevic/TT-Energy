@@ -2,7 +2,7 @@
 # GAP: merenja praznina u datasheet-u (D1 dubina bafera, R3 tile-ova po zahtevu, P3/S1 jezgro-jezgro, P4/S2 multicast).
 # Plan: $PLANS/<name>_plan_<board>.csv  (kernel,app,grid,cores,args,env,check,probe_iters)
 #   app   = dmcal | nocx (metal_example_<app>);  args = argumenti ispred broja iteracija (razmak);
-#   env   = KEY=VAL razdvojeni razmakom;  check = string koji mora biti u summary.txt (provera parametara).
+#   env   = KEY=VAL razdvojeni razmakom;  check = KEY=VAL reci koje moraju biti u summary.txt (provera parametara).
 # Protokol kao run_opf.sh: (0) JIT + proba -> iteracije za ~TARGET_S s; (1..N) reset, 10 s, zagrevanje, auto.py
 # (telemetrija 50 Hz), PARAM MISMATCH provera, reset+retry na neuspeh.
 # TARGET_S (default 4.5 s) and TRIM_MS (default 1.0 ms) set interval length and trim; r30 runs use TARGET_S=30 TRIM_MS=5000
@@ -26,7 +26,12 @@ measure(){ # $1=outdir $2=app $3=env $4=grid $5=args $6=iters
     --output-root "$1" --subdir regular --slot-ms 1 --trim-ms ${TRIM_MS:-1.0} --python-exe "$PY" --device-id 0 \
     --app-args $5 "$6" < /dev/null >>"$LOG" 2>&1
 }
-reset(){ pkill -9 -f metal_example 2>/dev/null; sleep 2; tt-smi -r < /dev/null >>"$LOG" 2>&1; sleep ${1:-10}; }
+reset(){ # TTEM_RESET=0 skips tt-smi -r on hosts where board resets are not allowed or hang
+  pkill -9 -f metal_example 2>/dev/null; sleep 2
+  if [ "${TTEM_RESET:-1}" = 1 ]; then timeout 600 tt-smi -r < /dev/null >>"$LOG" 2>&1 || log "WARN tt-smi -r failed or timed out"; fi
+  sleep ${1:-10}; }
+check_ok(){ # every key=value of the plan's check column appears as a word in summary.txt (any order)
+  local t; for t in $2; do grep -qwF -- "$t" "$1" 2>/dev/null || return 1; done; }
 log "start GAP $NAME board=$BOARD host=$(hostname) N=$N plan=$(wc -l < "$PLAN") rows"
 reset 10
 [ -f "$IT" ] || echo "kernel,grid,per_iter_ms,iters" > "$IT"
@@ -61,7 +66,7 @@ for k in $(seq 1 "$N"); do
       log "retry after board reset: $kernel $grid rep $k"; reset 15
       rm -rf "$D/regular"; measure "$D" "$ap" "$envs" "$grid" "$args" "$iters" || log "WARN exit $?"
     fi
-    grep -qF "$check" "$D/regular/summary.txt" 2>/dev/null || log "PARAM MISMATCH $kernel $grid: expected '$check'"
+    check_ok "$D/regular/summary.txt" "$check" || log "PARAM MISMATCH $kernel $grid: expected '$check'"
     [ -f "$D/regular/program_intervals.csv" ] && log "ok $kernel $grid rep $k" || log "FAIL $kernel $grid rep $k"
   done
 done
