@@ -1,0 +1,23 @@
+{
+ "run": "20261207_1905_dmcal",
+ "board": "n300",
+ "kind": "campaign",
+ "op": "dmcal",
+ "ops": [],
+ "cores": [
+  1,
+  2,
+  4,
+  9,
+  16,
+  25,
+  36,
+  56
+ ],
+ "reps": 1,
+ "points": 256,
+ "plan_file": "../validacija/dmcal_plan_n300.csv",
+ "created": "2026-12-07T19:05:21",
+ "host": "n300-param-host",
+ "server_dir": "$WORK/ttem/runs/n300/20261207_1905_dmcal"
+}

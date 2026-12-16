@@ -1,0 +1,1 @@
+app=prim iters=1734220 grid=2x1 cores=2 args=1024x2048 PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16

@@ -1,0 +1,29 @@
+point,app,grid,cores,args,env,check,probe_iters
+fx_one,floorx,1x1,1,,FX_MODE=one FX_N=100000,=== floorx: mode=one N=100000 grid=1x1 ,3000
+fx_dm,floorx,1x1,1,,FX_MODE=dm FX_N=100000,=== floorx: mode=dm N=100000 grid=1x1 ,3000
+fx_all,floorx,1x1,1,,FX_MODE=all FX_N=100000,=== floorx: mode=all N=100000 grid=1x1 ,3000
+opcal_base_k1,prim,1x1,1,1024 2048,PRIM_MODE=opcal PRIM_OP=base PRIM_DST=same STREAM_K=1,mode=opcal K=1 op=base,5000
+opf_base_k32,prim,1x1,1,1024 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16,mode=opf K=32 op=base,5000
+fx_one,floorx,2x2,4,,FX_MODE=one FX_N=100000,=== floorx: mode=one N=100000 grid=2x2 ,3000
+fx_dm,floorx,2x2,4,,FX_MODE=dm FX_N=100000,=== floorx: mode=dm N=100000 grid=2x2 ,3000
+fx_all,floorx,2x2,4,,FX_MODE=all FX_N=100000,=== floorx: mode=all N=100000 grid=2x2 ,3000
+opcal_base_k1,prim,2x2,4,1024 2048,PRIM_MODE=opcal PRIM_OP=base PRIM_DST=same STREAM_K=1,mode=opcal K=1 op=base,20000
+opf_base_k32,prim,2x2,4,1024 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16,mode=opf K=32 op=base,20000
+fx_one,floorx,4x4,16,,FX_MODE=one FX_N=100000,=== floorx: mode=one N=100000 grid=4x4 ,3000
+fx_dm,floorx,4x4,16,,FX_MODE=dm FX_N=100000,=== floorx: mode=dm N=100000 grid=4x4 ,3000
+fx_all,floorx,4x4,16,,FX_MODE=all FX_N=100000,=== floorx: mode=all N=100000 grid=4x4 ,3000
+opcal_base_k1,prim,4x4,16,1024 2048,PRIM_MODE=opcal PRIM_OP=base PRIM_DST=same STREAM_K=1,mode=opcal K=1 op=base,80000
+opf_base_k32,prim,4x4,16,1024 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16,mode=opf K=32 op=base,80000
+fx_one,floorx,6x6,36,,FX_MODE=one FX_N=100000,=== floorx: mode=one N=100000 grid=6x6 ,3000
+fx_dm,floorx,6x6,36,,FX_MODE=dm FX_N=100000,=== floorx: mode=dm N=100000 grid=6x6 ,3000
+fx_all,floorx,6x6,36,,FX_MODE=all FX_N=100000,=== floorx: mode=all N=100000 grid=6x6 ,3000
+opcal_base_k1,prim,6x6,36,1024 2048,PRIM_MODE=opcal PRIM_OP=base PRIM_DST=same STREAM_K=1,mode=opcal K=1 op=base,180000
+opf_base_k32,prim,6x6,36,1024 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16,mode=opf K=32 op=base,180000
+fx_one,floorx,8x7,56,,FX_MODE=one FX_N=100000,=== floorx: mode=one N=100000 grid=8x7 ,3000
+fx_dm,floorx,8x7,56,,FX_MODE=dm FX_N=100000,=== floorx: mode=dm N=100000 grid=8x7 ,3000
+fx_all,floorx,8x7,56,,FX_MODE=all FX_N=100000,=== floorx: mode=all N=100000 grid=8x7 ,3000
+opcal_base_k1,prim,8x7,56,1024 2048,PRIM_MODE=opcal PRIM_OP=base PRIM_DST=same STREAM_K=1,mode=opcal K=1 op=base,280000
+opf_base_k32,prim,8x7,56,1024 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16,mode=opf K=32 op=base,280000
+nx_idle,nocx,2x2,4,,NX_MODE=idle NX_K=3 NX_ROWS=1 NX_TILES=100000,mode=idle B=1 BLK=1 hop=1 pairs=1 k=3 rows=1,3000
+nx_idle,nocx,4x4,16,,NX_MODE=idle NX_K=7 NX_ROWS=2 NX_TILES=100000,mode=idle B=1 BLK=1 hop=1 pairs=1 k=7 rows=2,3000
+nx_idle,nocx,8x7,56,,NX_MODE=idle NX_K=7 NX_ROWS=7 NX_TILES=100000,mode=idle B=1 BLK=1 hop=1 pairs=1 k=7 rows=7,3000

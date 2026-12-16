@@ -1,0 +1,8 @@
+2026-12-10 11:14:32 start host=p100a-valid-host board=p100a N=3
+2026-12-10 11:37:26 floor done
+2026-12-10 15:11:33 binval done
+2026-12-10 17:56:58 ttnnval done
+2026-12-10 19:32:55 valn done
+2026-12-10 20:41:05 valn1 done
+2026-12-10 21:03:04 floor_end done
+2026-12-10 21:03:04 CHAIN R30VAL DONE p100a

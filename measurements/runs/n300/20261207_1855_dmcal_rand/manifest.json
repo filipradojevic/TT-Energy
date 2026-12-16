@@ -1,0 +1,21 @@
+{
+ "run": "20261207_1855_dmcal_rand",
+ "board": "n300",
+ "kind": "campaign",
+ "op": "dmcal_rand",
+ "ops": [],
+ "cores": [
+  1,
+  4,
+  9,
+  16,
+  36,
+  56
+ ],
+ "reps": 2,
+ "points": 72,
+ "plan_file": "../validacija/dmcal_rand_plan_n300.csv",
+ "created": "2026-12-07T18:55:58",
+ "host": "n300-param-host",
+ "server_dir": "$WORK/ttem/runs/n300/20261207_1855_dmcal_rand"
+}

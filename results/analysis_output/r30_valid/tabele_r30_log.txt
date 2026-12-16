@@ -1,0 +1,8 @@
+n300 lad step n=56 (eps_sync) -> 0 (paper: below telemetry resolution)
+n300 lad: old value kept for ['unpack+pack@16', 'unpack+pack, |N(0,1)|@16', 'unpack+pack@56', 'unpack+pack, |N(0,1)|@56', 'sfpu:abs@56', 'sfpu:relu@56', 'sfpu:gelu@56', 'sfpu:gelu_acc@56', 'sfpu:square@56', 'sfpu:tanh@56', 'sfpu:recip@56', 'sfpu:exp@56', 'sfpu:log@56', 'sfpu:sqrt@56', 'sfpu:sigmoid@56', 'sfpu:silu@56', 'sfpu:tc_bf16_u16@56', 'fpu:sub@56', 'fpu:mul@56', 'fpu:badd_row@56', 'fpu:badd_col@56', 'fpu:badd_scal@56', 'fpu:bmul_row@56', 'fpu:bmul_col@56', 'fpu:bmul_scal@56', 'fpu:rsum_row@56', 'fpu:rsum_col@56', 'fpu:rsum_scal@56', 'fpu:rmax_row@56', 'fpu:transpose@56', 'mac:LoFi@56', 'mac:HiFi2@56', 'mac:HiFi3@56', 'mac:HiFi4@56']
+n300 gelu2: opf_geluacc new; opf_copy kept OLD = 48.47 ns
+n300 t_sync check = 21.33 ns
+p100a lad step n=56 (eps_sync) -> 0 (paper: below telemetry resolution)
+p100a lad: old value kept for ['unpack+pack@16', 'unpack+pack, |N(0,1)|@16', 'unpack+pack@56', 'unpack+pack, |N(0,1)|@56', 'sfpu:abs@56', 'sfpu:relu@56', 'sfpu:gelu@56', 'sfpu:gelu_acc@56', 'sfpu:square@56', 'sfpu:tanh@56', 'sfpu:recip@56', 'sfpu:exp@56', 'sfpu:log@56', 'sfpu:sqrt@56', 'sfpu:sigmoid@56', 'sfpu:silu@56', 'sfpu:tc_bf16_u16@56', 'fpu:sub@56', 'fpu:mul@56', 'fpu:badd_row@56', 'fpu:badd_col@56', 'fpu:badd_scal@56', 'fpu:bmul_row@56', 'fpu:bmul_col@56', 'fpu:bmul_scal@56', 'fpu:rsum_row@56', 'fpu:rsum_col@56', 'fpu:rsum_scal@56', 'fpu:rmax_row@56', 'fpu:transpose@56', 'mac:LoFi@56', 'mac:HiFi2@56', 'mac:HiFi3@56', 'mac:HiFi4@56']
+p100a gelu2: opf_geluacc new; opf_copy kept OLD = 36.08 ns
+p100a t_sync check = 13.93 ns

@@ -1,0 +1,10 @@
+param,n,value,sd,reps,dvfs,V_min,paper,diff_%,paper_table
+eps_step [pJ/tile],56,-1427.6924,67.5992,3,False,0.925,0.0,-inf,0.0
+eps_unpack [pJ/el],56,29.9111,0.357,3,False,0.915,29.9111,-0.0001,31.1471
+eps_pack [pJ/el],56,26.8842,0.4804,3,False,0.915,26.8842,-0.0,26.8782
+eps_add [pJ/el],56,50.8912,0.4609,3,False,0.915,50.8912,0.0001,51.3014
+t_add [ns/tile],56,68.6716,0.0755,3,False,0.915,,,68.7609
+"eps_add, R-issue check [pJ/el]",56,46.341,0.0514,3,False,0.915,,,
+t_step lad_s0 [ns/tile],56,53.8173,0.0078,3,False,0.925,58.6094,-8.1763,54.0237
+t_step lad_c [ns/tile],56,53.4187,0.0322,3,False,0.915,58.7083,-9.01,53.5186
+t_step lad_cp [ns/tile],56,85.6727,0.1051,3,False,0.915,93.6559,-8.524,85.9076

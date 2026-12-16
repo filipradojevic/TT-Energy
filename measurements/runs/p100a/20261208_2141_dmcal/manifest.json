@@ -1,0 +1,23 @@
+{
+ "run": "20261208_2141_dmcal",
+ "board": "p100a",
+ "kind": "campaign",
+ "op": "dmcal",
+ "ops": [],
+ "cores": [
+  1,
+  2,
+  4,
+  9,
+  16,
+  25,
+  36,
+  56
+ ],
+ "reps": 1,
+ "points": 256,
+ "plan_file": "../validacija/dmcal_plan_p100a.csv",
+ "created": "2026-12-08T21:41:56",
+ "host": "p100a-param-host",
+ "server_dir": "$WORK/ttem/runs/p100a/20261208_2141_dmcal"
+}

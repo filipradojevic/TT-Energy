@@ -1,0 +1,1 @@
+app=nocx iters=98546 grid=2x2 cores=4 args= NX_MODE=idle NX_K=3 NX_ROWS=1 NX_TILES=100000

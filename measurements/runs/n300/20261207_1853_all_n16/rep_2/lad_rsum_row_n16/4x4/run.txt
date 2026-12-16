@@ -1,0 +1,1 @@
+app=prim iters=2598893 grid=4x4 cores=16 args=1024x2048 PRIM_MODE=lad PRIM_OP=rsum_row PRIM_DST=same STREAM_K=1 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16 PRIM_FMT=bf16 PRIM_INITEACH=0

@@ -1,0 +1,7 @@
+point,app,grid,cores,args,env,check,probe_iters
+base_k32_n56,prim,8x7,56,3584 2048,PRIM_MODE=opf PRIM_OP=base PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16 PRIM_FMT=bf16 PRIM_INITEACH=0,mode=opf K=32 op=base dst=same nr=16 dist=randn fid=HiFi4 fmt=bf16,1500
+lad_s0_n56,prim,8x7,56,3584 2048,PRIM_MODE=lad PRIM_OP=s0 PRIM_DST=same STREAM_K=1 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16 PRIM_FMT=bf16 PRIM_INITEACH=0,mode=lad K=1 op=s0 dst=same nr=16 dist=randn fid=HiFi4 fmt=bf16,65104
+lad_c_n56,prim,8x7,56,3584 2048,PRIM_MODE=lad PRIM_OP=c PRIM_DST=same STREAM_K=1 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16 PRIM_FMT=bf16 PRIM_INITEACH=0,mode=lad K=1 op=c dst=same nr=16 dist=randn fid=HiFi4 fmt=bf16,55803
+lad_cp_n56,prim,8x7,56,3584 2048,PRIM_MODE=lad PRIM_OP=cp PRIM_DST=same STREAM_K=1 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16 PRIM_FMT=bf16 PRIM_INITEACH=0,mode=lad K=1 op=cp dst=same nr=16 dist=randn fid=HiFi4 fmt=bf16,39062
+lad_add_n56,prim,8x7,56,3584 2048,PRIM_MODE=lad PRIM_OP=add PRIM_DST=same STREAM_K=1 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16 PRIM_FMT=bf16 PRIM_INITEACH=0,mode=lad K=1 op=add dst=same nr=16 dist=randn fid=HiFi4 fmt=bf16,26041
+opf_add_k32_n56,prim,8x7,56,3584 2048,PRIM_MODE=opf PRIM_OP=add PRIM_DST=same STREAM_K=32 PRIM_DIST=randn PRIM_FID=HiFi4 PRIM_NR=16 PRIM_FMT=bf16 PRIM_INITEACH=0,mode=opf K=32 op=add dst=same nr=16 dist=randn fid=HiFi4 fmt=bf16,1953

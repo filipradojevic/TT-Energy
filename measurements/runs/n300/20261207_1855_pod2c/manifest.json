@@ -1,0 +1,23 @@
+{
+ "run": "20261207_1855_pod2c",
+ "board": "n300",
+ "kind": "campaign",
+ "op": "pod2c",
+ "ops": [],
+ "cores": [
+  1,
+  2,
+  4,
+  8,
+  16,
+  32,
+  36,
+  56
+ ],
+ "reps": 1,
+ "points": 40,
+ "plan_file": "../validacija/pod2c_plan_n300.csv",
+ "created": "2026-12-07T18:55:57",
+ "host": "n300-param-host",
+ "server_dir": "$WORK/ttem/runs/n300/20261207_1855_pod2c"
+}

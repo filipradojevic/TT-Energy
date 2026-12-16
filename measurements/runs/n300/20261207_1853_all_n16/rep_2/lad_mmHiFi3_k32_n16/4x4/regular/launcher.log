@@ -1,0 +1,57 @@
+Run directory: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular
+Telemetry file: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/telemetry.txt
+Summary file:   $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/summary.txt
+Launcher log:   $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/launcher.log
+
+Tenstorrent activate script: $HOME/tt-ember-venv/bin/activate
+TT_METAL_RUNTIME_ROOT:       $WORK/tt-metal
+Telemetry workdir:           $WORK/tt-metal
+App workdir:                 $WORK/tt-metal
+
+Telemetry raw cmd: stdbuf -oL -eL $WORK/tt-metal/build_Release/tools/umd/telemetry -o $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/telemetry.txt -f 20000
+App raw cmd:       stdbuf -oL -eL $WORK/tt-metal/build_Release/programming_examples/metal_example_prim 1024 2048 106318
+
+Starting telemetry...
+2026-12-07 20:47:28.911 | info     |             UMD | Creating TopologyDiscovery for architecture: wormhole_b0 (topology_discovery.cpp:131)
+2026-12-07 20:47:28.911 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:150)
+2026-12-07 20:47:28.914 | info     |             UMD | Established firmware bundle version: 19.12.0 (topology_discovery.cpp:654)
+2026-12-07 20:47:28.920 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:154)
+Starting application...
+Application exited with return code: 0
+Application finished successfully.
+Waiting 10 seconds before stopping telemetry...
+Stopping telemetry...
+NOTE: no device profiler csv found -- was the app run with TT_METAL_DEVICE_PROFILER=1? Skipping kernel start/end analysis.
+Running parser...
+Parser cmd: $HOME/tt-ember-venv/bin/python $WORK/ember-tools-sweep/parser.py -i $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/telemetry.txt -o $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4 --subdir regular --program-log $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/summary.txt --slot-ms 1 --trim-ms 5000.0 --device-id 0
+OK: matched=4324/4324 unmatched=0 filtered_out=2162 devices=1 slots=2162 slot_ms=1 device_filter=0 run_dir=$WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular telemetry_png=$WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/telemetry_overview.png
+Copied telemetry input to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/telemetry.txt
+Copied program log to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/summary.txt
+
+PROGRAM INTERVAL ANALYSIS
+============================================================================================================================================================================================================================
+  Grid  Cores     Win[s]  Samples    Base I[A]     Avg I[A]   Dyn Avg[A]    Peak I[A]  Dyn Peak[A]    Qavg[mAh]   QdynAvg[mAh]   Qpeak[mAh]  QdynPk[mAh]                 End(-trim)
+============================================================================================================================================================================================================================
+   4x4     16  19.899355      991          nan    75.263370          nan    76.000000          nan   416.025701            nan   420.097494          nan 2026-12-07 20:47:57.290400
+
+Trim applied to each side: 5000.000 ms
+Base current is estimated from pause intervals between adjacent runs.
+Program interval CSV written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/program_intervals.csv
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/duration_vs_peak_current.png
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/duration_vs_avg_current.png
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/charge_avg_current.png
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/charge_peak_current.png
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/duration_vs_dynamic_peak_current.png
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/duration_vs_dynamic_avg_current.png
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/dynamic_charge_avg_current.png
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/dynamic_charge_peak_current.png
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/q_compute_vs_cores.png
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/base_current.png
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/charge_total_vs_compute_avg.png
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/charge_total_vs_compute_peak.png
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/execution_time_vs_dynamic_peak_current.png
+Program interval figure written to: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular/Figures/execution_time_vs_dynamic_avg_current.png
+Parser exited with return code: 0
+
+Workflow completed successfully.
+All results are under: $WORK/ttem/runs/n300/20261207_1853_all_n16/rep_2/lad_mmHiFi3_k32_n16/4x4/regular

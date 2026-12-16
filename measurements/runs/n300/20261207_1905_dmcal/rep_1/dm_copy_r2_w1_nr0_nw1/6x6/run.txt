@@ -1,0 +1,1 @@
+app=dmcal iters=671207 grid=6x6 cores=36 args=1024x2048 DM_MODE=copy DM_R=2 DM_W=1 DM_NOC_R=0 DM_NOC_W=1

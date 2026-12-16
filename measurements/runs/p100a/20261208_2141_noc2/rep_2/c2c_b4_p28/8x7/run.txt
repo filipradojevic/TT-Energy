@@ -1,0 +1,1 @@
+app=nocx iters=1538671 grid=8x7 cores=56 args= NX_MODE=c2c NX_B=4 NX_BLK=0 NX_HOP=1 NX_PAIRS=28 NX_K=1 NX_ROWS=1 NX_NOC=0 NX_TILES=256

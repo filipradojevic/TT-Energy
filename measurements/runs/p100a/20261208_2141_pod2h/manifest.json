@@ -1,0 +1,23 @@
+{
+ "run": "20261208_2141_pod2h",
+ "board": "p100a",
+ "kind": "campaign",
+ "op": "pod2h",
+ "ops": [],
+ "cores": [
+  1,
+  2,
+  4,
+  8,
+  16,
+  32,
+  36,
+  56
+ ],
+ "reps": 1,
+ "points": 40,
+ "plan_file": "../validacija/pod2h_plan_p100a.csv",
+ "created": "2026-12-08T21:41:55",
+ "host": "p100a-param-host",
+ "server_dir": "$WORK/ttem/runs/p100a/20261208_2141_pod2h"
+}

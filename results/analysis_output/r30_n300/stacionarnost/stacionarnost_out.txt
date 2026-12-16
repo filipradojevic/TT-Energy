@@ -1,0 +1,30 @@
+            tacaka  prozor_s  P_dyn_med_W  |dP_half| med W  |dP_half| max W  |dP_trim10| med W  |dP_trim10| max W  |dP_trim10| % dyn med  |dP_trim10| % dyn max  odbaceno P_head med W  AICLK<1000
+run                                                                                                                                                                                               
+add_n56         18    19.976       37.867            0.174            0.844              0.067              0.196                  0.239                  0.474                -10.164           0
+all_n16        228    19.974       10.833            0.010            0.927              0.003              0.222                  0.069                  5.215                 -3.452           0
+dmcal          256    20.000        1.700            0.000            0.881              0.000              0.207                  0.173                  7.589                 -0.934           0
+dmcal_rand     144    20.004        1.700            0.000            0.775              0.000              0.202                  0.000                  8.352                 -0.839           0
+gapc2c          63    20.000        1.434            0.000            0.637              0.000              0.203                  0.000                  2.311                 -0.678           0
+gapmc           96    19.999        0.244            0.000            0.742              0.000              0.204                  0.000                  8.822                 -0.629           0
+noc2            78    20.000        1.700            0.000            0.769              0.000              0.151                  0.000                  6.148                 -0.860           0
+pod             84    20.000       -0.150            0.005            0.757              0.001              0.196                    NaN                    NaN                 -0.510           0
+pod2c           40    20.000       -0.150            0.060            0.589              0.009              0.186                    NaN                    NaN                 -0.538           0
+pod2h           40    20.000       -0.150            0.000            0.618              0.000              0.203                    NaN                    NaN                 -0.517           0
+
+svih 1047 tacaka; sa P_dyn > 2 W: 487
+|dP_half_pct_dyn|: median 0.07 %, 95. percentil 9.95 %, max 36.89 %
+|dP_trim10_pct_dyn|: median 0.03 %, 95. percentil 2.62 %, max 8.82 %
+|P_head_pct_dyn|: median 30.57 %, 95. percentil 45.65 %, max 60.38 %
+
+najveci |dP_trim10| u % dinamicke snage:
+       run   rep                   point grid  P_win  P_dyn  dP_half  dP_trim10  dP_trim10_pct_dyn  P_head
+     gapmc rep_2           mc_k4_blk4_r7  8x7 26.511  2.311    0.628      0.204              8.822  -1.376
+dmcal_rand rep_2  dmr_read_r1_w1_nr1_nw0  4x4 26.623  2.423    0.406      0.202              8.352  -1.302
+     dmcal rep_1   dm_copy_r2_w1_nr0_nw1  3x3 26.393  2.193    0.752      0.166              7.589  -1.115
+     dmcal rep_1   dm_read_r8_w1_nr0_nw0  2x2 26.622  2.422    0.313      0.164              6.789  -1.154
+      noc2 rep_3              c2c_b1_p28  8x7 26.284  2.084    0.769      0.128              6.148  -0.953
+     dmcal rep_1   dm_read_r8_w1_nr1_nw0  3x3 26.242  2.042    0.369      0.114              5.592  -0.894
+dmcal_rand rep_1 dmr_write_r1_w1_nr1_nw1  4x4 26.422  2.222    0.674      0.121              5.448  -1.112
+     dmcal rep_1   dm_read_r2_w1_nr1_nw0  6x6 27.460  3.260    0.580      0.172              5.284  -1.400
+   all_n16 rep_2            lad_silu_n16  4x4 28.422  4.222    0.507      0.220              5.215  -1.816
+   all_n16 rep_1            lad_silu_n16  4x4 28.257  4.057    0.544      0.207              5.092  -1.666

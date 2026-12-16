@@ -1,0 +1,1 @@
+app=dmcal iters=52305 grid=1x1 cores=1 args=1024x2048 DM_MODE=read DM_R=2 DM_W=1 DM_NOC_R=0 DM_NOC_W=0

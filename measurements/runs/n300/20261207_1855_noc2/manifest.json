@@ -1,0 +1,17 @@
+{
+ "run": "20261207_1855_noc2",
+ "board": "n300",
+ "kind": "campaign",
+ "op": "noc2",
+ "ops": [],
+ "cores": [
+  16,
+  56
+ ],
+ "reps": 3,
+ "points": 26,
+ "plan_file": "../validacija/noc2_plan_n300.csv",
+ "created": "2026-12-07T18:55:58",
+ "host": "n300-param-host",
+ "server_dir": "$WORK/ttem/runs/n300/20261207_1855_noc2"
+}

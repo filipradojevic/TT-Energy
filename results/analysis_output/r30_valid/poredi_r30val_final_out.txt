@@ -1,0 +1,42 @@
+
+===== n300: beta 0.338 W/C; a60 today vs locked [W]: n=1: 29.94/29.51, n=16: 30.59/30.12, n=56: 32.24/31.45; today slope 40.6 mW/core
+n300 set A: 70 pts
+   time                     :  -8.5 ..  +3.4 % (|med| 1.3, <=10 %: 70/70)
+   energy (A: pred T; B,N: meas T), today floor :  -2.6 ..  +5.9 % (|med| 3.1, <=10 %: 70/70)
+   energy, locked floor                         :  -4.0 ..  +4.7 % (|med| 2.0, <=10 %: 70/70)
+   energy @ meas T, today floor :  -0.2 ..  +6.0 % (|med| 3.1, <=10 %: 70/70)
+n300 set B: 26 pts
+   time                     :  +nan ..  +nan % (|med| nan, <=10 %: 0/0)
+   energy (A: pred T; B,N: meas T), today floor :  -8.7 .. +27.2 % (|med| 3.3, <=10 %: 23/26)
+   energy, locked floor                         : -10.6 .. +26.2 % (|med| 1.4, <=10 %: 22/26)
+n300 set N: 14 pts
+   time                     : -50.3 .. +60.5 % (|med| 16.3, <=10 %: 3/14)
+   energy (A: pred T; B,N: meas T), today floor : -12.5 .. +23.6 % (|med| 2.9, <=10 %: 11/14)
+   energy, locked floor                         : -14.3 .. +22.0 % (|med| 1.8, <=10 %: 11/14)
+   |errE_today| > 10 %:
+set       kernel grid  errT  errE_today  errE_lock  Edyn_share
+  B       matmul  NaN   NaN        27.2       26.2        95.4
+  B      sum_row  NaN   NaN        18.6       16.7        56.1
+  B typecast_u16  NaN   NaN        10.5        8.1        34.6
+  N      max_row  8x7 -27.8       -12.5      -14.3        28.4
+  N      sum_col  8x7 -42.4       -10.3      -12.0        34.0
+  N      sum_row  8x7 -50.3        23.6       22.0        73.3
+
+===== p100a: beta 0.495 W/C; a60 today vs locked [W]: n=1: 57.27/60.47, n=16: 58.07/60.89, n=56: 59.08/62.05; today slope 30.1 mW/core
+p100a set A: 70 pts
+   time                     : -12.9 ..  +6.4 % (|med| 2.9, <=10 %: 69/70)
+   energy (A: pred T; B,N: meas T), today floor : -10.5 ..  +6.2 % (|med| 2.8, <=10 %: 69/70)
+   energy, locked floor                         :  -6.6 .. +11.8 % (|med| 7.5, <=10 %: 60/70)
+   energy @ meas T, today floor :  -2.0 ..  +1.2 % (|med| 0.3, <=10 %: 70/70)
+p100a set B: 26 pts
+   time                     :  +nan ..  +nan % (|med| nan, <=10 %: 0/0)
+   energy (A: pred T; B,N: meas T), today floor :  -3.9 ..  +7.3 % (|med| 0.9, <=10 %: 26/26)
+   energy, locked floor                         :  +0.2 .. +11.6 % (|med| 3.8, <=10 %: 25/26)
+p100a set N: 14 pts
+   time                     : -47.7 .. +55.8 % (|med| 5.5, <=10 %: 8/14)
+   energy (A: pred T; B,N: meas T), today floor :  -3.4 .. +12.7 % (|med| 2.2, <=10 %: 13/14)
+   energy, locked floor                         :  +0.0 .. +17.0 % (|med| 4.2, <=10 %: 13/14)
+   |errE_today| > 10 %:
+set  kernel grid  errT  errE_today  errE_lock  Edyn_share
+  A ebinary  7x7 -12.9       -10.5       -6.6        14.9
+  N sum_row  8x7 -47.7        12.7       17.0        30.4

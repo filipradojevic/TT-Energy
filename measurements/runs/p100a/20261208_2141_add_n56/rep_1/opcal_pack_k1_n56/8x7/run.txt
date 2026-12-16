@@ -1,0 +1,1 @@
+app=prim iters=15717852 grid=8x7 cores=56 args=1024x2048 PRIM_MODE=opcal_pack PRIM_OP=base PRIM_DST=same STREAM_K=1

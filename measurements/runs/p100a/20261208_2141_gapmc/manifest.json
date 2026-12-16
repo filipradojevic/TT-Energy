@@ -1,0 +1,23 @@
+{
+ "run": "20261208_2141_gapmc",
+ "board": "p100a",
+ "kind": "campaign",
+ "op": "gapmc",
+ "ops": [],
+ "cores": [
+  2,
+  3,
+  5,
+  8,
+  14,
+  21,
+  35,
+  56
+ ],
+ "reps": 3,
+ "points": 32,
+ "plan_file": "../validacija/gapmc_plan_p100a.csv",
+ "created": "2026-12-08T21:41:56",
+ "host": "p100a-param-host",
+ "server_dir": "$WORK/ttem/runs/p100a/20261208_2141_gapmc"
+}

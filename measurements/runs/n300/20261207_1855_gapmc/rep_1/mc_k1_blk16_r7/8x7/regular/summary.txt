@@ -1,0 +1,46 @@
+2026-12-08 14:07:43.726 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:223)
+2026-12-08 14:07:43.726 | info     |             UMD | Cluster constructor started. (cluster.cpp:405)
+2026-12-08 14:07:43.726 | info     |             UMD | Creating TopologyDiscovery for architecture: wormhole_b0 (topology_discovery.cpp:131)
+2026-12-08 14:07:43.726 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:150)
+2026-12-08 14:07:43.729 | info     |             UMD | Established firmware bundle version: 19.12.0 (topology_discovery.cpp:654)
+2026-12-08 14:07:43.738 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:154)
+2026-12-08 14:07:43.887 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {1} (cluster.cpp:172)
+2026-12-08 14:07:43.888 | info     |             UMD | IOMMU: enabled (cluster.cpp:146)
+2026-12-08 14:07:43.888 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:149)
+2026-12-08 14:07:43.888 | info     |             UMD | Cluster constructor completed. (cluster.cpp:719)
+2026-12-08 14:07:43.892 | info     |             UMD | Starting devices in cluster (cluster.cpp:1305)
+2026-12-08 14:07:43.898 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1314)
+2026-12-08 14:07:44.133 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:440)
+2026-12-08 14:07:44.134 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:502)
+2026-12-08 14:07:44.134 | warning  |          Always | Unknown motherboard 'H12DSG-O-CPU' for chip_id=1 (bus_id=0x61) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-08 14:07:44.134 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {1:2} (topology_mapper_utils.cpp:3190)
+2026-12-08 14:07:44.134 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {1:2} (topology_mapper_utils.cpp:3198)
+=== nocx: mode=mcast B=1 BLK=16 hop=1 pairs=1 k=1 rows=7 noc=0 tiles=256 data=random ===
+Per iteration: W = 0 FLOP, Q_r = 3.6700e+06 B, Q_w = 3.6700e+06 B
+
+============================================================
+Starting run for compute grid: 8x7 (14 cores)
+============================================================
+Active cores: 14  |  Tiles/core: 256
+
+=== Results for 8x7 ===
+Start time:      2026-12-08 14:07:45.603589
+End time:        2026-12-08 14:08:15.577750
+Total time:      29.974 s
+Throughput:      0.00 TFLOPS  |  165.37 GB/s injected, 165.37 GB/s delivered
+Per-iteration:   0.022 ms
+Test Passed
+
+
+========================================================================================================================
+SUMMARY REPORT
+========================================================================================================================
+    Grid        Cores       Tiles/Core         Time [s]           TFLOPS      Per iter [ms]                 Start Time                   End Time
+     8x7           14              256           29.974             0.00              0.022 2026-12-08 14:07:45.603589 2026-12-08 14:08:15.577750
+2026-12-08 14:08:15.593 | info     |    BuildKernels | JIT cache stats: 10/10 hits (100.0%) [10 cached, 0 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:268)
+2026-12-08 14:08:15.593 | info     |    BuildKernels | JIT telemetry: 26 registered TelemetryTokens (build_cache_telemetry.cpp:325)
+2026-12-08 14:08:15.604 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:519)
+2026-12-08 14:08:15.604 | info     |             UMD | Closing devices in cluster (cluster.cpp:1319)
+2026-12-08 14:08:15.612 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1329)
+2026-12-08 14:08:15.612 | info     |             UMD | Cluster destructor started. (cluster.cpp:1050)
+2026-12-08 14:08:15.612 | info     |             UMD | Cluster destructor completed. (cluster.cpp:1063)

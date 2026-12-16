@@ -1,0 +1,3 @@
+2026-12-16T12:31:57
+predikcija_provera_n_p100a.csv sha256 a7a5d35ab00eeb1f50e12fb39673eec95b688a76034aa985a2d27afb2eb3c986
+provera_n.py sha256 abb7016a5fef9e3b9ce497ee417d2641cc770af91b3dc77c79b374be8b913b60

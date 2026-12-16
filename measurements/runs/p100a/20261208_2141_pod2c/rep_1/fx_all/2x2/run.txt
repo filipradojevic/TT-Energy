@@ -1,0 +1,1 @@
+app=floorx iters=134993 grid=2x2 cores=4 args= FX_MODE=all FX_N=100000

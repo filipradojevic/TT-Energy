@@ -1,0 +1,17 @@
+{
+ "run": "20261207_1854_add_n56",
+ "board": "n300",
+ "op": "add",
+ "ops": [
+  "add"
+ ],
+ "cores": [
+  56
+ ],
+ "reps": 3,
+ "stages": false,
+ "points": 6,
+ "created": "2026-12-07T18:54:55",
+ "host": "n300-param-host",
+ "server_dir": "$WORK/ttem/runs/n300/20261207_1854_add_n56"
+}

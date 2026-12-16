@@ -1,0 +1,23 @@
+{
+ "run": "20261207_1855_gapmc",
+ "board": "n300",
+ "kind": "campaign",
+ "op": "gapmc",
+ "ops": [],
+ "cores": [
+  2,
+  3,
+  5,
+  8,
+  14,
+  21,
+  35,
+  56
+ ],
+ "reps": 3,
+ "points": 32,
+ "plan_file": "../validacija/gapmc_plan_n300.csv",
+ "created": "2026-12-07T18:55:59",
+ "host": "n300-param-host",
+ "server_dir": "$WORK/ttem/runs/n300/20261207_1855_gapmc"
+}

@@ -1,0 +1,17 @@
+{
+ "run": "20261208_2141_noc2",
+ "board": "p100a",
+ "kind": "campaign",
+ "op": "noc2",
+ "ops": [],
+ "cores": [
+  16,
+  56
+ ],
+ "reps": 3,
+ "points": 26,
+ "plan_file": "../validacija/noc2_plan_p100a.csv",
+ "created": "2026-12-08T21:41:55",
+ "host": "p100a-param-host",
+ "server_dir": "$WORK/ttem/runs/p100a/20261208_2141_noc2"
+}
