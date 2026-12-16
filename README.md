@@ -13,7 +13,14 @@ git clone --branch results --single-branch <repository URL> tt-energy-results
 results/parameters/<board>_<campaign>/   platform parameters as extracted by ttem from our runs (all_n16: 16 cores, add_n56: ε_sync at 56 cores)
     params_table.md / .csv                 every parameter with unit, core count, our value and the paper value
     params.csv, points.csv, params.pdf     per-parameter fits, per-point time/energy/power/temperature, fit plots
-results/figures/                         figure PDFs of the paper (Figs. 3-6)
+results/figures/                         figures of the paper, PDF (as in the paper) and PNG:
+    fig3_constant_power_vs_cores_and_temperature     constant power a(n) at 45 °C and its temperature slope β
+    fig4_data_movement_times_dram_noc_multicast      DRAM read/write time per tile on NoC0/NoC1, k_copy, core-to-core and multicast times
+    fig5_operation_cycles_and_energy_per_element     cycles per tile and energy per element of every FPU, SFPU and matmul operation
+    fig6_model_validation_prediction_error           prediction error of the model on the validation kernels (binary kernels and TT-NN)
+    extra/dram_read_write_bandwidth_vs_cores_{timing,energy}_campaign_<board>.png
+                                                     DRAM bandwidth vs. core count per requests in flight and NoC (not in the
+                                                     paper; axis labels in Serbian: čitanje = read, upis = write, broj jezgara = cores)
 results/analysis_output/                 complete output of step 3 (3_analyze.sh) on these measurements: every table, fit and
                                          validation comparison behind the paper (folder layout as in main's analysis/)
 measurements/runs/<board>/<run>/         raw step-1 runs (30 s intervals, 5 s trim), n300 20261207_*, p100a 20261208_2141_*
@@ -43,6 +50,9 @@ MANIFEST.sha256                          SHA-256 of every file (check: shasum -a
 | validation, sets A, B, N (Sec. VI) | `r30_valid/predikcija_provera_{v2,n}_<b>.csv`, `r30_valid/poredi_r30val_final_<b>.csv` |
 | blind prediction, Fig. 6 (213 / 215 within 10 %) | `r30_valid/poredi_slepa_<b>.csv`, `slepa_predikcija/slepa_{A,BN}.csv` |
 
+The figures are written by step 3 as `r30_obe/fig/k_floor_whbh_compact`, `k_dm_whbh`, `k_ops_whbh_cyc` and
+`r30_valid/k_validacija_kompakt` (Figs. 3-6); `results/figures/` holds the same files under descriptive names.
+
 The scripts that write each file are listed in `main`'s README ("Where each parameter comes from").
 
 ## Recreating the results from these measurements
@@ -57,7 +67,7 @@ RUNS=../tt-energy-results/measurements/runs VAL=../tt-energy-results/measurement
 
 Check (16 Dec 2026): this gives every table of `main`'s `reference/` identical (39 / 39) and prints
 `all: 213 / 215 within 10 %`; the files in `results/` are its output. The figure PDFs it writes differ from
-`results/figures/` only in the creation date, and the logs in `r30_valid/` only in their time stamps.
+`results/figures/` (paper names above) only in the creation date, and the logs in `r30_valid/` only in their time stamps.
 
 ## Notes
 
