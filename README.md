@@ -20,6 +20,7 @@ drivers/         validation chain (run_r30val.sh -> run_gap.sh), interval summar
 third_party/     TT-Ember auto.py and parser.py (telemetry capture), the version used for the paper, unchanged
 analysis/        extraction, validation and figure scripts called by 3_analyze.sh; fixed_inputs/ (see below)
 reference/       our results: parameter tables, predictions, validation comparisons, figure PDFs of the paper
+                 (our raw measurements and the complete step-3 output are on branch `results`)
 config.sh        paths on the card host (tt-metal, TT-Ember, venv, output)
 ```
 
