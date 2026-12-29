@@ -6,7 +6,7 @@ analysis scripts that recreate everything; this branch holds what we measured wi
 The branch shares no history with `main`. To get only this branch:
 
 ```bash
-git clone --branch results --single-branch <repository URL> tt-energy-results
+git clone --branch results --single-branch https://github.com/filipradojevic/TT-Energy.git tt-energy-results
 ```
 
 ```
@@ -37,17 +37,17 @@ MANIFEST.sha256                          SHA-256 of every file (check: shasum -a
 
 | paper item | file |
 |---|---|
-| constant power a(n) at 45 °C, β (Sec. V.A, Fig. 3) | `r30_<b>/pod_final_<b>.csv`, `r30_<b>/pod_final_beta_<b>.json` |
-| first-5-s underestimate (Sec. IV) | `r30_<b>/stacionarnost/stac_tacke.csv` |
-| t_sync, t_unpack, t_pack (Table IV) | `r30_obe/params_n300_all_n16_beta_novi.csv`, `r30_p100a/params_all_n16_beta_novi.csv` (also `results/parameters/`) |
-| t_op, cycles (Sec. V.B, Fig. 5a) | `r30_obe/valops_tabela_<b>.csv` |
-| ε_unpack, ε_pack, ε_op, ε_MAC (Table V, Fig. 5b) | `r30_obe/lad_tabela_<b>.csv`, `r30_obe/gelu2_tabela_<b>.csv` |
-| ε_sync (Table V) | `r30_obe/params_n300_add_n56_beta_novi.csv`, `r30_p100a/params_add_n56_beta_novi.csv` |
+| constant power a(n) at 45 °C, β (Sec. 5.1, Fig. 3) | `r30_<b>/pod_final_<b>.csv`, `r30_<b>/pod_final_beta_<b>.json` |
+| first-5-s underestimate (Sec. 4) | `r30_<b>/stacionarnost/stac_tacke.csv` |
+| t_sync, t_unpack, t_pack (Table 4) | `r30_obe/params_n300_all_n16_beta_novi.csv`, `r30_p100a/params_all_n16_beta_novi.csv` (also `results/parameters/`) |
+| t_op, cycles (Sec. 5.2, Fig. 5a) | `r30_obe/valops_tabela_<b>.csv` |
+| ε_unpack, ε_pack, ε_op, ε_MAC (Table 5, Fig. 5b) | `r30_obe/lad_tabela_<b>.csv`, `r30_obe/gelu2_tabela_<b>.csv` |
+| ε_sync (Table 5) | `r30_obe/params_n300_add_n56_beta_novi.csv`, `r30_p100a/params_add_n56_beta_novi.csv` |
 | τ_r, τ_w, k_copy (Fig. 4a-e) | `r30_<b>/dmcal_tabela_<b>.csv` |
-| ε_r, ε_w (Table VI) | `r30_n300/eps_dram_po_n.csv` (n300 rows), `r30_p100a/eps_dram_po_n_dmcal_p100a.csv` |
+| ε_r, ε_w (Table 6) | `r30_n300/eps_dram_po_n.csv` (n300 rows), `r30_p100a/eps_dram_po_n_dmcal_p100a.csv` |
 | τ_c2c, τ_mc,data, t_sig (Fig. 4f-h) | `r30_<b>/gap_tabela_<b>.csv` |
-| ε_c2c, ε_mc (Table VI) | `r30_<b>/noc2_tabela_<b>.csv` |
-| validation, sets A, B, N (Sec. VI) | `r30_valid/predikcija_provera_{v2,n}_<b>.csv`, `r30_valid/poredi_r30val_final_<b>.csv` |
+| ε_c2c, ε_mc (Table 6) | `r30_<b>/noc2_tabela_<b>.csv` |
+| validation, sets A, B, N (Sec. 5.4) | `r30_valid/predikcija_provera_{v2,n}_<b>.csv`, `r30_valid/poredi_r30val_final_<b>.csv` |
 | blind prediction, Fig. 6 (213 / 215 within 10 %) | `r30_valid/poredi_slepa_<b>.csv`, `slepa_predikcija/slepa_{A,BN}.csv` |
 
 The figures are written by step 3 as `r30_obe/fig/k_floor_whbh_compact`, `k_dm_whbh`, `k_ops_whbh_cyc` and
@@ -60,7 +60,7 @@ The scripts that write each file are listed in `main`'s README ("Where each para
 With both branches side by side (no card needed, about 1.5 min):
 
 ```bash
-git clone <repository URL> tt-energy                      # branch main
+git clone https://github.com/filipradojevic/TT-Energy.git tt-energy                      # branch main
 cd tt-energy
 RUNS=../tt-energy-results/measurements/runs VAL=../tt-energy-results/measurements/r30val bash 3_analyze.sh
 ```
@@ -77,3 +77,7 @@ Check (16 Dec 2026): this gives every table of `main`'s `reference/` identical (
 - The tables of the earlier 4.5 s campaigns that the validation still reads are in `main` under
   `analysis/fixed_inputs/` (identical to ours) and are not repeated here.
 - Measured with firmware bundle 19.12.0 and KMD 2.9.0 on both boards; tt-metal as in `main`'s README.
+
+## Citation and license
+
+Please cite the paper (`CITATION.cff` on branch `main`). License: Apache License 2.0 (`LICENSE`).
