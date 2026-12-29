@@ -2,6 +2,8 @@ cff-version: 1.2.0
 message: "If you use this artifact, please cite the paper."
 title: "Component-Level Energy Analysis of Spatial AI Accelerators: A Tenstorrent Case Study"
 type: software
+license: Apache-2.0
+repository-code: "https://github.com/filipradojevic/TT-Energy"
 authors:
   - given-names: Filip
     family-names: Radojević

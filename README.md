@@ -2,7 +2,7 @@
 
 Measurement programs, measurement plans and analysis of the paper *Component-Level Energy Analysis of Spatial AI
 Accelerators: A Tenstorrent Case Study* (Wormhole n300, Blackhole p100a). With one n300 and one p100a you can repeat every
-measurement of the paper, extract the platform parameters (Tables IV-VI, Figs. 3-5), run the model validation (Sec. V,
+measurement of the paper, extract the platform parameters (Tables 4-6, Figs. 3-5), run the model validation (Sec. 5.4,
 Fig. 6), and compare your results with ours (`reference/`).
 
 ```
@@ -118,17 +118,17 @@ Check: run on our measurements, step 3 reproduces every table in `reference/` by
 
 | paper item | script | output file | column / rule |
 |---|---|---|---|
-| a(n) at 45 °C, β (Sec. V.A, Fig. 3) | `r30_<b>/pod_final.py` | `pod_final_<b>.csv`, `pod_final_beta_<b>.json` | kernel opf_base_k32: a45 = a60 − 15 β; `beta_W_per_C` |
+| a(n) at 45 °C, β (Sec. 5.1, Fig. 3) | `r30_<b>/pod_final.py` | `pod_final_<b>.csv`, `pod_final_beta_<b>.json` | kernel opf_base_k32: a45 = a60 − 15 β; `beta_W_per_C` |
 | per-core slope 29-38 mW | `r30_<b>/pod_final.py` | `pod_final_<b>.csv` | slope of a60(n) |
-| first-5-s underestimate (Sec. IV) | `r30_<b>/stacionarnost/stacionarnost.py` | `stac_tacke.csv` | median `P_head_pct_dyn`, points with P_dyn > 2 W |
-| t_sync, t_unpack, t_pack (Table IV) | `ttem/ttem.py extract` | `r30_obe/params_n300_all_n16_beta_novi.csv`, `r30_p100a/params_all_n16_beta_novi.csv` | 16 cores |
-| t_op, cycles (Sec. V.B, Fig. 5a) | `r30_obe/tabele_iz_ttem_<b>.py` | `r30_obe/valops_tabela_<b>.csv` | `t_A16` × clock |
-| ε_unpack, ε_pack, ε_op, ε_MAC (Table V, Fig. 5b) | `r30_obe/tabele_iz_ttem_<b>.py` | `r30_obe/lad_tabela_<b>.csv`, `gelu2_tabela_<b>.csv` | n = 16 |
-| ε_sync (Table V) | `ttem/ttem.py extract` (add, 56 cores) | `params_*_add_n56_beta_novi.csv` | `eps_step` ≤ 0 → "--" |
+| first-5-s underestimate (Sec. 4) | `r30_<b>/stacionarnost/stacionarnost.py` | `stac_tacke.csv` | median `P_head_pct_dyn`, points with P_dyn > 2 W |
+| t_sync, t_unpack, t_pack (Table 4) | `ttem/ttem.py extract` | `r30_obe/params_n300_all_n16_beta_novi.csv`, `r30_p100a/params_all_n16_beta_novi.csv` | 16 cores |
+| t_op, cycles (Sec. 5.2, Fig. 5a) | `r30_obe/tabele_iz_ttem_<b>.py` | `r30_obe/valops_tabela_<b>.csv` | `t_A16` × clock |
+| ε_unpack, ε_pack, ε_op, ε_MAC (Table 5, Fig. 5b) | `r30_obe/tabele_iz_ttem_<b>.py` | `r30_obe/lad_tabela_<b>.csv`, `gelu2_tabela_<b>.csv` | n = 16 |
+| ε_sync (Table 5) | `ttem/ttem.py extract` (add, 56 cores) | `params_*_add_n56_beta_novi.csv` | `eps_step` ≤ 0 → "--" |
 | τ_r, τ_w, k_copy (Fig. 4a-e) | `r30_<b>/dmcal_analiza.py` | `dmcal_tabela_<b>.csv` | |
-| ε_r, ε_w (Table VI) | n300: `r30_n300/dmcal_rand_analiza.py` + `eps_dram_po_n.py`; p100a: `r30_p100a/eps_dram_p100a_dmcal.py` | `r30_n300/eps_dram_po_n.csv` (n300 rows), `r30_p100a/eps_dram_po_n_dmcal_p100a.csv` | median over n = 9-56 |
+| ε_r, ε_w (Table 6) | n300: `r30_n300/dmcal_rand_analiza.py` + `eps_dram_po_n.py`; p100a: `r30_p100a/eps_dram_p100a_dmcal.py` | `r30_n300/eps_dram_po_n.csv` (n300 rows), `r30_p100a/eps_dram_po_n_dmcal_p100a.csv` | median over n = 9-56 |
 | τ_c2c, τ_mc,data, t_sig (Fig. 4f-h) | `r30_<b>/gap_analiza.py` | `gap_tabela_<b>.csv` | 56 cores |
-| ε_c2c, ε_mc (Table VI) | `r30_<b>/noc2_analiza.py` | `noc2_tabela_<b>.csv` | n = 56 |
+| ε_c2c, ε_mc (Table 6) | `r30_<b>/noc2_analiza.py` | `noc2_tabela_<b>.csv` | n = 56 |
 | validation, sets A, B, N | `r30_valid/napravi_tabele_r30.py`, `provera_v2.py`, `provera_n.py`, `predikcija_k21.py`, `poredi_r30val_final.py` | `r30_valid/predikcija_provera_{v2,n}_<b>.csv`, `poredi_r30val_final_<b>.csv` | |
 | blind prediction, Fig. 6 | `slepa_predikcija/slepa_A.py`, `slepa_BN.py`, `r30_valid/poredi_slepa.py`, `slika_validacija_kompakt.py` | `r30_valid/poredi_slepa_<b>.csv`, `k_validacija_kompakt.pdf` | |
 
@@ -144,7 +144,7 @@ published parameter values (`slepa_predikcija/params.py`); the procedure is in `
   time predictions of TT-NN operations (sets B, N), not any parameter in the paper.
 - Hand-entered constants: k_copy for 2:1 read:write traffic (an earlier dmcal measurement, in
   `r30_obe/slika_dm_whbh_kompakt.py`, `r30_valid/predikcija_k21.py`, `provera_v3.py`, `slepa_predikcija/params.py`);
-  `EPS_P` in `r30_valid/predict_val_paper_tsync.py` (rounded Table VI values); floor constants in
+  `EPS_P` in `r30_valid/predict_val_paper_tsync.py` (rounded Table 6 values); floor constants in
   `r30_<b>/stacionarnost/stacionarnost.py` (used only to express the first-5-s error as a share of the dynamic power);
   `r30_<b>/floorT_model.json` (an earlier floor fit, used only for power columns the paper does not use); the set B
   p100a matmul program configuration and the TT-NN core counts (64 n300, 110 p100a); the set B broadcast correction and
@@ -171,4 +171,4 @@ stacionarnost = stationarity. Some comments in the scripts are in Serbian.
 
 ## Citation and license
 
-Please cite the paper (`CITATION.cff`). License: to be decided.
+Please cite the paper (`CITATION.cff`). License: Apache License 2.0 (`LICENSE`).
